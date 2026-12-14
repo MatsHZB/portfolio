@@ -1,18 +1,8 @@
 <template>
-  <nav class="navigation">
+  <header class="navigation">
     <div class="container navigation-content">
-      <a
-        href="#home"
-        class="logo"
-        :class="{ 'is-active': activeSectionId === 'home' }"
-        :aria-current="activeSectionId === 'home' ? 'location' : undefined"
-        aria-label="Mats Hazebroek, naar boven"
-      >
-        <span class="logo-full-name">Mats Hazebroek</span>
-        <span class="logo-initials">MH</span>
-        <span class="logo-dot" aria-hidden="true">.</span>
-      </a>
-      <div class="navigation-scroll-area">
+      <span class="navigation-spacer" aria-hidden="true" />
+      <nav class="navigation-scroll-area" aria-label="Hoofdmenu">
         <ul ref="menu" class="navigation-menu">
           <li v-for="section in menuSections" :key="section.id">
             <a
@@ -21,8 +11,9 @@
               class="navigation-link"
               :class="{ 'is-active': section.id === activeSectionId }"
               :aria-current="section.id === activeSectionId ? 'location' : undefined"
-              >{{ section.label }}</a
             >
+              {{ section.label }}
+            </a>
           </li>
           <li
             class="navigation-underline"
@@ -31,17 +22,22 @@
             aria-hidden="true"
           />
         </ul>
-      </div>
+      </nav>
+      <ThemeToggle class="navigation-theme-toggle" />
     </div>
-  </nav>
+  </header>
 </template>
 
 <script lang="ts">
 import { defineComponent } from 'vue'
+import ThemeToggle from '@/components/ThemeToggle.vue'
 import { activeSection, sections } from '@/utilities/activeSection'
 
 export default defineComponent({
   name: 'Navigation',
+  components: {
+    ThemeToggle,
+  },
   data() {
     return {
       menuSections: sections.filter((section) => section.id !== 'home'),
@@ -95,60 +91,29 @@ export default defineComponent({
   position: sticky;
   top: 0;
   z-index: 50;
-  background: var(--color-surface);
+  background: color-mix(in srgb, var(--color-background) 88%, transparent);
+  backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--color-border);
   .navigation-content {
-    display: flex;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem;
     align-items: center;
-    gap: 1rem;
-    height: 5rem;
-    @media (max-width: 768px) {
-      height: 4.5rem;
-      gap: 0.75rem;
+    gap: 0.75rem;
+    height: var(--navigation-height);
+    @media (max-width: 480px) {
+      grid-template-columns: minmax(0, 1fr) 2.75rem;
     }
   }
-  .logo {
-    font-size: clamp(1rem, 2.5vw, 1.15rem);
-    font-weight: 700;
-    color: var(--color-text);
-    line-height: 1.2;
-    min-width: 0;
-    white-space: nowrap;
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
-    letter-spacing: -0.02em;
-    text-decoration: none;
-    transition: color 0.2s;
-  }
-  .logo:hover,
-  .logo.is-active {
-    color: var(--color-accent);
-  }
-  .logo:focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 4px;
-  }
-  .logo-full-name {
-    @media (max-width: 580px) {
+  .navigation-spacer {
+    @media (max-width: 480px) {
       display: none;
     }
   }
-  .logo-initials {
-    display: none;
-    @media (max-width: 580px) {
-      display: inline;
-    }
-  }
-  .logo-dot {
-    margin-left: -0.45rem;
-    color: var(--color-accent);
-  }
   .navigation-scroll-area {
     min-width: 0;
+    justify-self: center;
+    max-width: 100%;
     overflow-x: auto;
-    padding-block: 4px;
     scrollbar-width: none;
   }
   .navigation-scroll-area::-webkit-scrollbar {
@@ -157,50 +122,36 @@ export default defineComponent({
   .navigation-menu {
     position: relative;
     display: flex;
-    gap: 2rem;
-    list-style: none;
+    gap: clamp(0.25rem, 2vw, 1.75rem);
     margin: 0;
     padding: 0;
-    @media (max-width: 768px) {
-      gap: 1.25rem;
-    }
-    @media (max-width: 420px) {
-      gap: 0.75rem;
-    }
-    @media (max-width: 360px) {
-      gap: 0.5rem;
-    }
+    list-style: none;
   }
   .navigation-link {
-    display: inline-block;
-    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.85rem 0.35rem;
     color: var(--color-text-muted);
-    text-decoration: none;
     font-size: 0.92rem;
     font-weight: 500;
-    padding: 0.25rem 0;
-    position: relative;
-    transition: color 0.2s;
-    @media (max-width: 768px) {
-      font-size: 0.86rem;
-    }
-    @media (max-width: 420px) {
-      font-size: 0.82rem;
-    }
-    @media (max-width: 360px) {
-      font-size: 0.73rem;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: color var(--duration-fast);
+    @media (max-width: 480px) {
+      padding-inline: 0.15rem;
+      font-size: 0.8rem;
     }
   }
   .navigation-link:hover,
   .navigation-link.is-active {
-    color: var(--color-accent);
+    color: var(--color-text);
   }
   .navigation-underline {
     position: absolute;
-    bottom: -2px;
+    bottom: 0;
     left: 0;
     height: 2px;
-    border-radius: 2px;
     background: var(--color-accent);
     pointer-events: none;
   }
@@ -208,9 +159,9 @@ export default defineComponent({
     transition:
       transform 0.45s cubic-bezier(0.65, 0, 0.35, 1),
       width 0.45s cubic-bezier(0.65, 0, 0.35, 1);
-    @media (prefers-reduced-motion: reduce) {
-      transition: none;
-    }
+  }
+  .navigation-theme-toggle {
+    flex-shrink: 0;
   }
 }
 </style>

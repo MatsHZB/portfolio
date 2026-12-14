@@ -1,46 +1,40 @@
 <template>
-  <section id="home" class="hero">
-    <DotGridBackground />
-    <div class="container hero-toolbar">
-      <ThemeToggle />
-    </div>
-    <div class="container hero-content">
-      <div class="hero-grid">
-        <div class="hero-name">
-          <LetterReveal tag="h1" :letter-delay="40" :duration="1">Mats<br />Hazebroek</LetterReveal>
-        </div>
-        <div class="hero-details">
-          <p class="hero-role">
-            <span>Junior softwareontwikkelaar</span>
-            <span class="hero-role-separator" aria-hidden="true">·</span>
-            <span>Terraindex · HBO ICT</span>
-          </p>
-          <p class="hero-introduction">
-            Ik bouw software: op mijn werk webapplicaties met Vue en TypeScript, op school in een
-            team met C# en .NET en in mijn eigen tijd met wat ik wil uitproberen.
-          </p>
-          <div class="hero-buttons">
-            <Magnet>
-              <a href="#projecten" class="button button-primary">Bekijk projecten</a>
-            </Magnet>
-            <Magnet>
-              <a href="#contact" class="button button-secondary">Contact</a>
-            </Magnet>
-          </div>
-          <div class="hero-highlights" aria-label="Kernpunten">
-            <template v-for="(highlight, highlightIndex) in highlights" :key="highlight">
-              <span v-if="highlightIndex > 0" class="hero-highlight-separator" aria-hidden="true"
-                >·</span
-              >
-              <span class="hero-highlight">{{ highlight }}</span>
-            </template>
-          </div>
-          <a href="#about" class="scroll-down-link" aria-label="Scroll naar volgende sectie">
-            Scroll voor meer
-            <ArrowDown class="scroll-down-arrow" :size="16" aria-hidden="true" />
+  <section id="home" ref="hero" class="hero" :style="{ top: `${stickyTop}px` }">
+    <div ref="content" class="container hero-content">
+      <div class="hero-main">
+        <figure class="hero-portrait hero-enter">
+          <img
+            src="/images/mats-portrait.webp"
+            srcset="/images/mats-portrait.webp 1x, /images/mats-portrait@2x.webp 2x"
+            alt="Portret van Mats Hazebroek"
+            width="380"
+            height="570"
+            fetchpriority="high"
+            decoding="async"
+          />
+        </figure>
+        <LetterReveal tag="h1" :letter-delay="35" :duration="0.9">Mats Hazebroek</LetterReveal>
+        <p class="hero-role hero-enter" style="--enter-delay: 0.4s">
+          Junior softwareontwikkelaar met een voorkeur voor frontend.
+        </p>
+        <p class="hero-introduction hero-enter" style="--enter-delay: 0.5s">
+          Bij Terraindex bouw ik webapplicaties met Vue en TypeScript. In mijn eigen tijd maak ik
+          Wissel OV, een reisapp voor het OV die nu in test is op iPhone.
+        </p>
+        <div class="hero-buttons hero-enter" style="--enter-delay: 0.6s">
+          <a href="#projecten" class="button button-primary">
+            Bekijk projecten
+            <ArrowDown class="button-icon" :size="18" aria-hidden="true" />
           </a>
+          <a :href="`mailto:${emailAddress}`" class="button button-secondary"> Stuur een e-mail </a>
         </div>
       </div>
+      <dl class="hero-facts hero-enter" style="--enter-delay: 0.75s">
+        <div v-for="fact in facts" :key="fact.label" class="hero-fact">
+          <dt class="mono-label">{{ fact.label }}</dt>
+          <dd>{{ fact.value }}</dd>
+        </div>
+      </dl>
     </div>
   </section>
 </template>
@@ -48,169 +42,182 @@
 <script lang="ts">
 import { ArrowDown } from 'lucide-vue-next'
 import { defineComponent } from 'vue'
-import DotGridBackground from '@/components/DotGridBackground.vue'
 import LetterReveal from '@/components/LetterReveal.vue'
-import Magnet from '@/components/Magnet.vue'
-import ThemeToggle from '@/components/ThemeToggle.vue'
+import { emailAddress } from '@/data/contactLinks'
+import { gsap, prefersReducedMotion } from '@/utilities/motion'
 
 export default defineComponent({
   name: 'Hero',
   components: {
     ArrowDown,
-    DotGridBackground,
     LetterReveal,
-    Magnet,
-    ThemeToggle,
   },
   data() {
     return {
-      highlights: ['Terraindex', 'Front-end en back-end', 'Scrum', 'Oog voor gebruiksgemak'],
+      emailAddress,
+      stickyTop: 0,
+      heroResizeObserver: undefined as ResizeObserver | undefined,
+      coverAnimation: undefined as gsap.Context | undefined,
+      facts: [
+        { label: 'Werk', value: 'Terraindex' },
+        { label: 'Studie', value: 'HBO ICT, jaar 3' },
+        { label: 'Stack', value: 'Vue 3, TypeScript, SCSS' },
+        { label: 'Eigen project', value: 'Wissel OV' },
+      ],
     }
+  },
+  mounted() {
+    const hero = this.$refs.hero as HTMLElement
+    this.heroResizeObserver = new ResizeObserver(() => this.placeStickyTop())
+    this.heroResizeObserver.observe(hero)
+    window.addEventListener('resize', this.placeStickyTop)
+    this.placeStickyTop()
+    if (prefersReducedMotion) return
+
+    this.coverAnimation = gsap.context(() => {
+      gsap.to(this.$refs.content as HTMLElement, {
+        scale: 0.92,
+        opacity: 0.2,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: hero.nextElementSibling,
+          start: 'top bottom',
+          end: 'top top',
+          scrub: true,
+        },
+      })
+    }, hero)
+  },
+  beforeUnmount() {
+    this.heroResizeObserver?.disconnect()
+    window.removeEventListener('resize', this.placeStickyTop)
+    this.coverAnimation?.revert()
+  },
+  methods: {
+    placeStickyTop() {
+      const hero = this.$refs.hero as HTMLElement | undefined
+      if (!hero) return
+
+      const navigationHeight = document.querySelector('.navigation')?.clientHeight ?? 0
+      this.stickyTop = Math.min(navigationHeight, window.innerHeight - hero.offsetHeight)
+    },
   },
 })
 </script>
 
 <style scoped lang="scss">
 .hero {
-  position: relative;
-  overflow: hidden;
-  min-height: calc(60vh - 5rem);
+  position: sticky;
+  z-index: 0;
   display: flex;
-  align-items: center;
-  background: var(--color-background);
-  padding: clamp(2rem, 4vw, 3rem) 0;
-  border-bottom: 1px solid var(--color-border);
-  @media (max-width: 900px) {
-    padding: 2rem 0;
-  }
-  h1 {
-    font-size: clamp(3rem, 7vw, 5.5rem);
-    line-height: 1;
-    letter-spacing: -0.03em;
-    margin: 0;
-    color: var(--color-text);
-    @media (max-width: 768px) {
-      font-size: clamp(2.6rem, 11vw, 3.5rem);
-    }
-  }
-  .hero-toolbar {
-    position: absolute;
-    top: 1rem;
-    left: 0;
-    right: 0;
-    z-index: 2;
-    display: flex;
-    justify-content: flex-end;
+  min-height: calc(100svh - var(--navigation-height));
+  padding: clamp(2rem, 5vw, 3.5rem) 0 clamp(1.5rem, 3vw, 2.5rem);
+  @media (prefers-reduced-motion: reduce) {
+    position: relative;
   }
   .hero-content {
-    position: relative;
-    z-index: 1;
+    display: flex;
+    flex-direction: column;
     width: 100%;
+    transform-origin: center top;
   }
-  .hero-grid {
-    display: grid;
-    grid-template-columns: 1.1fr 1fr;
-    gap: clamp(2rem, 5vw, 4rem);
+  .hero-main {
+    display: flex;
+    flex-direction: column;
     align-items: center;
-    width: 100%;
-    @media (max-width: 900px) {
-      grid-template-columns: 1fr;
-      gap: 1.5rem;
+    margin-block: auto;
+    padding-bottom: clamp(2rem, 5vw, 3.5rem);
+    text-align: center;
+  }
+  .hero-portrait {
+    width: clamp(6.5rem, 12vw, 9rem);
+    margin: 0 0 clamp(1.25rem, 3vw, 2rem);
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--color-border);
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      filter: grayscale(1) contrast(1.05);
+      transition:
+        filter var(--duration-medium),
+        transform 0.6s var(--ease-out);
     }
+  }
+  .hero-portrait:hover img {
+    filter: grayscale(0);
+    transform: scale(1.03);
+  }
+  h1 {
+    margin: 0 0 clamp(1rem, 2vw, 1.5rem);
+    font-size: clamp(3rem, 9.5vw, 9rem);
+    font-weight: 600;
+    line-height: 0.92;
+    letter-spacing: -0.055em;
+    text-wrap: balance;
   }
   .hero-role {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.5rem 0.75rem;
-    font-size: 0.95rem;
-    color: var(--color-accent);
+    margin: 0 0 0.5rem;
+    font-size: clamp(1.125rem, 1.8vw, 1.375rem);
     font-weight: 600;
-    margin: 0 0 1.1rem;
-    .hero-role-separator {
-      color: var(--color-text-muted);
-      font-weight: 400;
-    }
   }
   .hero-introduction {
-    margin: 0 0 1.25rem;
+    max-width: 46ch;
+    margin: 0 0 1.75rem;
     color: var(--color-text-muted);
-    font-size: clamp(1rem, 1.4vw, 1.08rem);
-    line-height: 1.7;
+    font-size: clamp(1.0625rem, 1.5vw, 1.2rem);
+    text-wrap: pretty;
   }
   .hero-buttons {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: 1fr;
-    width: fit-content;
-    gap: 0.75rem;
-    margin-bottom: 1.25rem;
-    @media (max-width: 768px) {
-      grid-auto-flow: row;
-      width: 100%;
-    }
-    .button {
-      width: 100%;
-      @media (max-width: 768px) {
-        max-width: none;
-      }
-    }
-  }
-  .hero-highlights {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 0.4rem 0.65rem;
-    margin: 0 0 1.1rem;
-    padding-top: 1rem;
-    border-top: 1px solid var(--color-border);
-    .hero-highlight {
-      font-size: 0.88rem;
+    justify-content: center;
+    gap: 0.75rem;
+    @media (max-width: 640px) {
+      width: 100%;
+    }
+  }
+  .hero-facts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: var(--grid-gap);
+    margin: 0;
+    border-top: 1px solid var(--color-border-strong);
+    text-align: center;
+    @media (max-width: 820px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .hero-fact {
+    padding-top: 0.9rem;
+    @media (max-width: 820px) {
+      padding-bottom: 0.9rem;
+    }
+    dt {
+      margin-bottom: 0.25rem;
+    }
+    dd {
+      margin: 0;
       font-weight: 500;
-      color: var(--color-text);
-    }
-    .hero-highlight-separator {
-      color: var(--color-text-muted);
-      font-weight: 700;
-      line-height: 1;
-      user-select: none;
     }
   }
-  .scroll-down-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    color: var(--color-text-muted);
-    font-size: 0.88rem;
-    text-decoration: none;
-    border-bottom: 1px solid transparent;
-    transition:
-      color 0.2s,
-      border-color 0.2s;
-    @media (max-width: 768px) {
-      display: flex;
-      justify-content: center;
-    }
-  }
-  .scroll-down-link:hover {
-    color: var(--color-accent);
-    border-color: var(--color-accent);
-  }
-  .scroll-down-arrow {
-    display: inline-block;
-    animation: gentle-bounce 1.4s ease-in-out infinite;
-    @media (prefers-reduced-motion: reduce) {
-      animation: none;
-    }
+  .hero-enter {
+    animation: hero-enter 0.8s var(--ease-out) both;
+    animation-delay: var(--enter-delay, 0s);
   }
 }
-@keyframes gentle-bounce {
-  0%,
-  100% {
-    transform: translateY(0);
+@keyframes hero-enter {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
   }
-  50% {
-    transform: translateY(3px);
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 </style>

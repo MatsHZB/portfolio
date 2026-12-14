@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="6" fill="#a84e2c" />
+  <rect width="32" height="32" fill="#1f4fd8" />
   <text
     x="16"
     y="16"
-    font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif"
+    font-family="system-ui, -apple-system, 'Segoe UI', sans-serif"
     font-size="14"
     font-weight="700"
     text-anchor="middle"

@@ -1,26 +1,20 @@
 <template>
-  <section id="vaardigheden" class="skills section-padding">
-    <div class="container skills-layout">
-      <div class="skills-introduction">
-        <h2 v-reveal class="section-title">Vaardigheden</h2>
-        <p class="skills-introduction-text">
-          Waar ik mee werk: op school, bij Terraindex en in eigen projecten.
-        </p>
+  <section id="vaardigheden" class="section skills">
+    <div class="container grid">
+      <div class="section-heading">
+        <h2 class="section-title">Vaardigheden</h2>
       </div>
-
-      <ul class="skill-categories">
-        <li
-          v-for="(category, categoryIndex) in skills"
-          :key="category.id"
-          v-reveal="categoryIndex * 85"
-          class="skill-category"
-        >
+      <p class="skills-introduction">
+        Waar ik mee werk: op school, bij Terraindex en in eigen projecten.
+      </p>
+      <div class="skill-categories">
+        <div v-for="category in skills" :key="category.id" class="skill-category">
           <h3>{{ category.title }}</h3>
           <ul class="skill-list">
             <li v-for="skill in category.items" :key="skill" class="skill">{{ skill }}</li>
           </ul>
-        </li>
-      </ul>
+        </div>
+      </div>
     </div>
   </section>
 </template>
@@ -42,61 +36,52 @@ export default defineComponent({
 <style scoped lang="scss">
 .skills {
   background: var(--color-surface);
-  border-top: 1px solid var(--color-border);
-  .skills-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
-    gap: clamp(2rem, 6vw, 5rem);
-    align-items: center;
-    @media (max-width: 900px) {
-      grid-template-columns: 1fr;
-      gap: 1.5rem;
+  .skills-introduction {
+    grid-column: 1 / 7;
+    margin: 0 0 clamp(2.5rem, 5vw, 4rem);
+    font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+    line-height: 1.35;
+    letter-spacing: -0.015em;
+    @media (max-width: 820px) {
+      grid-column: 1 / -1;
     }
   }
-  .skills-introduction-text {
-    margin: 0;
-    padding-left: 1.35rem;
-    color: var(--color-text-muted);
-    font-size: clamp(0.94rem, 1.25vw, 1.06rem);
-    line-height: 1.6;
-  }
   .skill-categories {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    border-top: 1px solid var(--color-border);
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--grid-gap);
+    @media (max-width: 820px) {
+      grid-template-columns: 1fr;
+      row-gap: 2.5rem;
+    }
   }
   .skill-category {
-    padding: clamp(1.5rem, 3vw, 2.25rem) 0;
-    border-bottom: 1px solid var(--color-border);
     h3 {
-      margin: 0 0 0.9rem;
-      font-size: 1.05rem;
-      font-weight: 600;
-      color: var(--color-text);
+      display: flex;
+      align-items: baseline;
+      gap: 0.6rem;
+      margin: 0;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--color-border-strong);
+      font-size: 1.15rem;
     }
   }
   .skill-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    list-style: none;
     margin: 0;
     padding: 0;
+    list-style: none;
   }
   .skill {
-    padding: 0.4rem 0.75rem;
-    border: 1px solid var(--color-border);
-    background: var(--color-background);
-    color: var(--color-text);
-    font-size: 0.88rem;
-    line-height: 1.3;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--color-border);
+    font-size: 1rem;
     transition:
-      border-color 0.2s,
-      color 0.2s;
+      color var(--duration-fast),
+      padding-left var(--duration-medium) var(--ease-out);
   }
   .skill:hover {
-    border-color: var(--color-accent);
+    padding-left: 0.5rem;
     color: var(--color-accent);
   }
 }

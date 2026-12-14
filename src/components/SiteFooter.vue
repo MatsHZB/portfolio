@@ -1,18 +1,15 @@
 <template>
   <footer class="footer">
     <div class="container footer-content">
-      <p class="copyright">© {{ currentYear }} Mats Hazebroek</p>
-      <div class="footer-links">
-        <a
-          v-for="link in contactLinks"
-          :key="link.id"
-          :href="link.url"
-          v-bind="newTabAttributes(link)"
-          class="footer-link"
-        >
-          {{ link.name }}
-        </a>
-      </div>
+      <p class="mono-label footer-copyright">© {{ currentYear }} Mats Hazebroek</p>
+      <ul class="footer-links">
+        <li v-for="link in contactLinks" :key="link.id">
+          <a :href="link.url" v-bind="newTabAttributes(link)" class="mono-label footer-link">
+            {{ link.name }}
+          </a>
+        </li>
+      </ul>
+      <a href="#home" class="mono-label footer-link">Terug naar boven ↑</a>
     </div>
   </footer>
 </template>
@@ -37,43 +34,36 @@ export default defineComponent({
 
 <style scoped lang="scss">
 .footer {
-  padding: 2rem 0;
-  border-top: 3px solid var(--color-accent);
-  background: var(--color-background-muted);
+  border-top: 1px solid var(--color-border-strong);
   .footer-content {
     display: flex;
-    justify-content: space-between;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 1rem;
-    @media (max-width: 640px) {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 1rem;
-    }
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    padding-top: 1rem;
+    padding-bottom: 1rem;
   }
-  .copyright {
-    font-size: 0.88rem;
-    color: var(--color-text-muted);
+  .footer-copyright {
     margin: 0;
   }
   .footer-links {
     display: flex;
-    gap: 1.75rem;
     flex-wrap: wrap;
+    gap: 0 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
   .footer-link {
-    font-size: 0.88rem;
-    color: var(--color-text-muted);
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
     text-decoration: none;
-    padding-bottom: 1px;
-    border-bottom: 1px solid transparent;
-    transition:
-      color 0.2s,
-      border-color 0.2s;
+    transition: color var(--duration-fast);
   }
   .footer-link:hover {
     color: var(--color-accent);
-    border-bottom-color: var(--color-accent);
   }
 }
 </style>

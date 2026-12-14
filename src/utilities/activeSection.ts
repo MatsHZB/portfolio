@@ -1,5 +1,4 @@
 import { reactive, readonly } from 'vue'
-import { smoothScrollTo } from '@/utilities/motion'
 
 export const sections = [
   { id: 'home', label: 'Home' },
@@ -8,8 +7,6 @@ export const sections = [
   { id: 'vaardigheden', label: 'Vaardigheden' },
   { id: 'contact', label: 'Contact' },
 ] as const
-
-export type SectionId = (typeof sections)[number]['id']
 
 const activationLineStartRatio = 0.4
 const arrivalTolerance = 2
@@ -117,12 +114,4 @@ export function startActiveSectionTracking(): void {
   window.addEventListener('touchstart', forgetClickedSection, { passive: true })
   window.addEventListener('keydown', forgetClickedSection)
   document.addEventListener('click', onDocumentClick)
-}
-
-export function scrollToSection(sectionId: SectionId): void {
-  const element = document.getElementById(sectionId)
-  if (!element) return
-
-  rememberClickedSection(sectionId)
-  smoothScrollTo(anchorScrollPosition(element))
 }
