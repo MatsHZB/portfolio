@@ -2,6 +2,9 @@
   <footer class="footer">
     <div class="container footer-content">
       <p class="copyright">© {{ currentYear }} Mats Hazebroek</p>
+      <p class="copyright">
+        Hazen getekend door James Seymour (18e eeuw), Yale Center for British Art, CC0
+      </p>
       <div class="footer-links">
         <a
           v-for="link in contactLinks"

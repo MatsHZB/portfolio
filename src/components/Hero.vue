@@ -1,216 +1,208 @@
 <template>
-  <section id="home" class="hero">
-    <DotGridBackground />
-    <div class="container hero-toolbar">
-      <ThemeToggle />
-    </div>
-    <div class="container hero-content">
-      <div class="hero-grid">
-        <div class="hero-name">
-          <LetterReveal tag="h1" :letter-delay="40" :duration="1">Mats<br />Hazebroek</LetterReveal>
-        </div>
-        <div class="hero-details">
-          <p class="hero-role">
-            <span>Junior softwareontwikkelaar</span>
-            <span class="hero-role-separator" aria-hidden="true">·</span>
-            <span>Terraindex · HBO ICT</span>
-          </p>
-          <p class="hero-introduction">
-            Ik bouw software: op mijn werk webapplicaties met Vue en TypeScript, op school in een
-            team met C# en .NET en in mijn eigen tijd met wat ik wil uitproberen.
-          </p>
-          <div class="hero-buttons">
-            <Magnet>
-              <a href="#projecten" class="button button-primary">Bekijk projecten</a>
-            </Magnet>
-            <Magnet>
-              <a href="#contact" class="button button-secondary">Contact</a>
-            </Magnet>
-          </div>
-          <div class="hero-highlights" aria-label="Kernpunten">
-            <template v-for="(highlight, highlightIndex) in highlights" :key="highlight">
-              <span v-if="highlightIndex > 0" class="hero-highlight-separator" aria-hidden="true"
-                >·</span
-              >
-              <span class="hero-highlight">{{ highlight }}</span>
-            </template>
-          </div>
-          <a href="#about" class="scroll-down-link" aria-label="Scroll naar volgende sectie">
-            Scroll voor meer
-            <ArrowDown class="scroll-down-arrow" :size="16" aria-hidden="true" />
-          </a>
-        </div>
+  <section id="home" ref="scene" class="hero" :class="{ 'is-live': isLive }">
+    <div ref="stage" class="hero-stage">
+      <div class="hero-introduction">
+        <p class="hero-role">
+          Ik ben Mats, junior softwareontwikkelaar. Bij Terraindex bouw ik webapplicaties, in mijn
+          eigen tijd de reisapp Wissel OV.
+        </p>
+        <a href="#projecten" class="button">Bekijk projecten</a>
+      </div>
+      <div class="hero-monument">
+        <RunningHare ref="hare" class="hero-hare" :leaps="3" :leap-height="0.35" />
+        <h1 class="hero-name">
+          <span class="visually-hidden">Mats Hazebroek</span>
+          <span
+            v-for="namePart in nameParts"
+            :key="namePart"
+            class="hero-name-part"
+            aria-hidden="true"
+          >
+            <span
+              v-for="(letter, letterIndex) in namePart"
+              :key="letterIndex"
+              ref="letters"
+              class="hero-letter"
+              >{{ letter }}</span
+            >
+          </span>
+        </h1>
       </div>
     </div>
   </section>
 </template>
 
 <script lang="ts">
-import { ArrowDown } from 'lucide-vue-next'
 import { defineComponent } from 'vue'
-import DotGridBackground from '@/components/DotGridBackground.vue'
-import LetterReveal from '@/components/LetterReveal.vue'
-import Magnet from '@/components/Magnet.vue'
-import ThemeToggle from '@/components/ThemeToggle.vue'
+import RunningHare from '@/components/RunningHare.vue'
+import { gsap, prefersReducedMotion, ScrollTrigger } from '@/utilities/motion'
+
+const entranceStart = -1.3
+const runEndsAt = 0.72
+const deepestPress = 0.2
 
 export default defineComponent({
   name: 'Hero',
   components: {
-    ArrowDown,
-    DotGridBackground,
-    LetterReveal,
-    Magnet,
-    ThemeToggle,
+    RunningHare,
   },
   data() {
     return {
-      highlights: ['Terraindex', 'Front-end en back-end', 'Scrum', 'Oog voor gebruiksgemak'],
+      nameParts: ['HAZE', 'BROEK'],
+      isLive: !prefersReducedMotion,
+      animations: undefined as gsap.Context | undefined,
+      entrance: undefined as gsap.core.Timeline | undefined,
     }
+  },
+  mounted() {
+    if (prefersReducedMotion) return
+
+    this.animations = gsap.context(() => {
+      ScrollTrigger.create({
+        trigger: this.$refs.scene as HTMLElement,
+        start: 'top top',
+        end: 'bottom bottom',
+        onUpdate: ({ progress }) => {
+          this.entrance?.progress(1).kill()
+          this.entrance = undefined
+          this.run(Math.min(progress / runEndsAt, 1))
+        },
+        onRefresh: ({ progress }) => {
+          if (!this.entrance) this.run(Math.min(progress / runEndsAt, 1))
+        },
+      })
+      this.enter()
+    })
+  },
+  beforeUnmount() {
+    this.animations?.revert()
+  },
+  methods: {
+    enter() {
+      if (window.scrollY > 0) return
+
+      const position = { progress: entranceStart }
+      this.run(entranceStart)
+      this.entrance = gsap
+        .timeline({ onComplete: () => (this.entrance = undefined) })
+        .from('.hero-letter', { yPercent: 110, duration: 0.8, ease: 'expo.out', stagger: 0.035 }, 0)
+        .to(
+          position,
+          {
+            progress: 0,
+            duration: 1.5,
+            ease: 'power2.out',
+            onUpdate: () => this.run(position.progress),
+          },
+          0.25
+        )
+    },
+    run(progress: number) {
+      const hare = this.$refs.hare as InstanceType<typeof RunningHare>
+      const hareElement = hare.$el as HTMLElement
+      const stageWidth = (this.$refs.stage as HTMLElement).offsetWidth
+      const distance = stageWidth - hareElement.offsetLeft
+      const letters = this.$refs.letters as HTMLElement[]
+      const letterHeight = letters[0]?.offsetHeight ?? 0
+      const momentum = Math.min(Math.abs(progress) * 12, 1)
+      const phase = gsap.utils.wrap(0, 1, progress * 3)
+      const contact = (1 - 4 * phase * (1 - phase)) * momentum
+      const hareCenter = hareElement.offsetLeft + hareElement.offsetWidth / 2 + progress * distance
+
+      hare.run(progress, distance, contact * deepestPress * letterHeight)
+      letters.forEach((letter) => {
+        const letterCenter = letter.offsetLeft + letter.offsetWidth / 2
+        const nearness = Math.exp(
+          -(((letterCenter - hareCenter) / (hareElement.offsetWidth * 0.4)) ** 2)
+        )
+        const isTopRow = letter.offsetTop === letters[0]?.offsetTop
+        gsap.set(letter, { scaleY: isTopRow ? 1 - contact * nearness * deepestPress : 1 })
+      })
+    },
   },
 })
 </script>
 
 <style scoped lang="scss">
 .hero {
-  position: relative;
-  overflow: hidden;
-  min-height: calc(60vh - 5rem);
-  display: flex;
-  align-items: center;
+  z-index: 0;
+  margin-top: calc(var(--navigation-height) * -1);
   background: var(--color-background);
-  padding: clamp(2rem, 4vw, 3rem) 0;
-  border-bottom: 1px solid var(--color-border);
-  @media (max-width: 900px) {
-    padding: 2rem 0;
-  }
-  h1 {
-    font-size: clamp(3rem, 7vw, 5.5rem);
-    line-height: 1;
-    letter-spacing: -0.03em;
-    margin: 0;
-    color: var(--color-text);
-    @media (max-width: 768px) {
-      font-size: clamp(2.6rem, 11vw, 3.5rem);
-    }
-  }
-  .hero-toolbar {
-    position: absolute;
-    top: 1rem;
-    left: 0;
-    right: 0;
-    z-index: 2;
+  .hero-stage {
     display: flex;
-    justify-content: flex-end;
-  }
-  .hero-content {
-    position: relative;
-    z-index: 1;
-    width: 100%;
-  }
-  .hero-grid {
-    display: grid;
-    grid-template-columns: 1.1fr 1fr;
-    gap: clamp(2rem, 5vw, 4rem);
-    align-items: center;
-    width: 100%;
-    @media (max-width: 900px) {
-      grid-template-columns: 1fr;
-      gap: 1.5rem;
-    }
-  }
-  .hero-role {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.5rem 0.75rem;
-    font-size: 0.95rem;
-    color: var(--color-accent);
-    font-weight: 600;
-    margin: 0 0 1.1rem;
-    .hero-role-separator {
-      color: var(--color-text-muted);
-      font-weight: 400;
-    }
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.5rem;
+    min-height: 100svh;
+    padding: calc(var(--navigation-height) + 1.5rem) var(--page-margin) var(--page-margin);
+    overflow: clip;
+    container-type: inline-size;
   }
   .hero-introduction {
-    margin: 0 0 1.25rem;
-    color: var(--color-text-muted);
-    font-size: clamp(1rem, 1.4vw, 1.08rem);
-    line-height: 1.7;
-  }
-  .hero-buttons {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: 1fr;
-    width: fit-content;
-    gap: 0.75rem;
-    margin-bottom: 1.25rem;
-    @media (max-width: 768px) {
-      grid-auto-flow: row;
-      width: 100%;
-    }
-    .button {
-      width: 100%;
-      @media (max-width: 768px) {
-        max-width: none;
-      }
-    }
-  }
-  .hero-highlights {
+    position: relative;
+    z-index: 2;
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 0.4rem 0.65rem;
-    margin: 0 0 1.1rem;
-    padding-top: 1rem;
-    border-top: 1px solid var(--color-border);
-    .hero-highlight {
-      font-size: 0.88rem;
-      font-weight: 500;
-      color: var(--color-text);
-    }
-    .hero-highlight-separator {
-      color: var(--color-text-muted);
-      font-weight: 700;
-      line-height: 1;
-      user-select: none;
-    }
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.5rem;
   }
-  .scroll-down-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    color: var(--color-text-muted);
-    font-size: 0.88rem;
-    text-decoration: none;
-    border-bottom: 1px solid transparent;
-    transition:
-      color 0.2s,
-      border-color 0.2s;
-    @media (max-width: 768px) {
-      display: flex;
-      justify-content: center;
+  .hero-role {
+    max-width: 27em;
+    margin: 0;
+    font-size: clamp(1.125rem, 1.7vw, 1.625rem);
+    font-weight: 500;
+    line-height: 1.35;
+    text-wrap: pretty;
+  }
+  .hero-monument {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+  .hero-hare {
+    position: relative;
+    z-index: 1;
+    width: min(58cqw, 115svh);
+    margin-left: 21cqw;
+    margin-bottom: -0.35rem;
+    @media (max-width: 900px) {
+      width: 86cqw;
+      margin-left: 7cqw;
     }
   }
-  .scroll-down-link:hover {
-    color: var(--color-accent);
-    border-color: var(--color-accent);
+  .hero-name {
+    display: flex;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: calc(100cqw / 4.06);
+    font-weight: 900;
+    line-height: 0.8;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    clip-path: inset(-20% 0 0 0);
+    @media (max-width: 900px) {
+      flex-direction: column;
+      gap: 0.05em;
+      font-size: calc(100cqw / 2.31);
+    }
   }
-  .scroll-down-arrow {
+  .hero-letter {
     display: inline-block;
-    animation: gentle-bounce 1.4s ease-in-out infinite;
-    @media (prefers-reduced-motion: reduce) {
-      animation: none;
-    }
+    transform-origin: 50% 100%;
   }
 }
-@keyframes gentle-bounce {
-  0%,
-  100% {
-    transform: translateY(0);
+.hero.is-live {
+  height: 270svh;
+  margin-bottom: -100svh;
+  @media (max-width: 900px) {
+    height: 230svh;
   }
-  50% {
-    transform: translateY(3px);
+  .hero-stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    min-height: 34rem;
   }
 }
 </style>

@@ -1,14 +1,15 @@
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { SplitText } from 'gsap/SplitText'
 import Lenis from 'lenis'
 import 'lenis/dist/lenis.css'
 
-gsap.registerPlugin(ScrollTrigger, SplitText)
+gsap.registerPlugin(ScrollTrigger)
 
 let lenis: Lenis | undefined
 
 export const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+export const roomForScenes = '(min-width: 901px) and (min-height: 640px)'
 
 export const hasFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches
 
@@ -33,4 +34,4 @@ export function smoothScrollTo(scrollPosition: number): void {
   window.scrollTo({ top: scrollPosition, behavior: prefersReducedMotion ? 'auto' : 'smooth' })
 }
 
-export { gsap, ScrollTrigger, SplitText }
+export { gsap, ScrollTrigger }
