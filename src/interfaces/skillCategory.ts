@@ -1,4 +1,4 @@
-export type Workplace = 'school' | 'terraindex' | 'dots-development' | 'website'
+export type Workplace = 'school' | 'terraindex' | 'dots-development' | 'website' | 'earlier'
 
 export interface Skill {
   name: string

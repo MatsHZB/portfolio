@@ -29,7 +29,7 @@
             :class="{ 'is-elsewhere': isElsewhere(skill), 'is-chosen': isChosen(skill) }"
           >
             {{ skill.name }}
-            <span v-if="isChosen(skill)" class="visually-hidden">, gebruik ik hier</span>
+            <span v-if="isChosen(skill)" class="visually-hidden">, hoort bij je keuze</span>
           </li>
         </ul>
       </div>
