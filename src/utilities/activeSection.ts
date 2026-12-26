@@ -1,15 +1,12 @@
 import { reactive, readonly } from 'vue'
-import { smoothScrollTo } from '@/utilities/motion'
 
 export const sections = [
   { id: 'home', label: 'Home' },
-  { id: 'about', label: 'Over mij' },
   { id: 'projecten', label: 'Projecten' },
+  { id: 'about', label: 'Over mij' },
   { id: 'vaardigheden', label: 'Vaardigheden' },
   { id: 'contact', label: 'Contact' },
 ] as const
-
-export type SectionId = (typeof sections)[number]['id']
 
 const activationLineStartRatio = 0.4
 const arrivalTolerance = 2
@@ -17,7 +14,6 @@ const manualScrollKeys = new Set([' ', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDo
 
 const state = reactive({
   activeIndex: 0,
-  progress: 0,
 })
 
 export const activeSection = readonly(state)
@@ -71,12 +67,8 @@ function update() {
     (lastPassed, start, sectionIndex) => (scrollY >= start ? sectionIndex : lastPassed),
     0
   )
-  const activeIndex = respectClickedSection(scrolledIndex, maximumScroll)
-  const start = starts[activeIndex] ?? 0
-  const end = starts[activeIndex + 1] ?? maximumScroll
 
-  state.activeIndex = activeIndex
-  state.progress = end > start ? Math.min(Math.max((scrollY - start) / (end - start), 0), 1) : 1
+  state.activeIndex = respectClickedSection(scrolledIndex, maximumScroll)
 }
 
 function requestUpdate() {
@@ -117,12 +109,4 @@ export function startActiveSectionTracking(): void {
   window.addEventListener('touchstart', forgetClickedSection, { passive: true })
   window.addEventListener('keydown', forgetClickedSection)
   document.addEventListener('click', onDocumentClick)
-}
-
-export function scrollToSection(sectionId: SectionId): void {
-  const element = document.getElementById(sectionId)
-  if (!element) return
-
-  rememberClickedSection(sectionId)
-  smoothScrollTo(anchorScrollPosition(element))
 }

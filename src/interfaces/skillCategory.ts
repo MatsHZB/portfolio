@@ -1,5 +1,12 @@
+export type Workplace = 'school' | 'terraindex' | 'dots-development' | 'website'
+
+export interface Skill {
+  name: string
+  usedAt: Workplace[]
+}
+
 export interface SkillCategory {
   id: string
   title: string
-  items: string[]
+  items: Skill[]
 }

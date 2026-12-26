@@ -2,16 +2,13 @@
   <button
     type="button"
     class="theme-toggle"
-    :class="{ 'is-dark': isDark }"
     role="switch"
     :aria-checked="isDark"
     aria-label="Donkere modus"
     @click="toggleTheme"
   >
-    <span class="theme-toggle-knob" aria-hidden="true">
-      <Moon v-if="isDark" :size="14" />
-      <Sun v-else :size="14" />
-    </span>
+    <Sun v-if="isDark" :size="22" aria-hidden="true" />
+    <Moon v-else :size="22" aria-hidden="true" />
   </button>
 </template>
 
@@ -39,44 +36,22 @@ export default defineComponent({
 
 <style scoped lang="scss">
 .theme-toggle {
-  position: relative;
-  width: 3.25rem;
-  height: 1.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
   padding: 0;
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  background: var(--color-surface);
+  border: 0;
+  background: none;
+  color: inherit;
   cursor: pointer;
-  transition:
-    background-color 0.2s,
-    border-color 0.2s;
-  .theme-toggle-knob {
-    position: absolute;
-    top: 50%;
-    left: 0.2rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 1.3rem;
-    height: 1.3rem;
-    border-radius: 50%;
-    background: var(--color-accent);
-    color: var(--color-on-accent);
-    transform: translateY(-50%);
-    transition: transform 0.25s ease;
-    @media (prefers-reduced-motion: reduce) {
-      transition: none;
-    }
-  }
+  transition: transform 0.25s;
 }
 .theme-toggle:hover {
-  border-color: var(--color-accent);
+  transform: rotate(20deg);
 }
-.theme-toggle:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-}
-.theme-toggle.is-dark .theme-toggle-knob {
-  transform: translate(1.45rem, -50%);
+.theme-toggle:active {
+  transform: scale(0.9);
 }
 </style>

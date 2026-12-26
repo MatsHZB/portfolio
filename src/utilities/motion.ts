@@ -1,14 +1,15 @@
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { SplitText } from 'gsap/SplitText'
 import Lenis from 'lenis'
 import 'lenis/dist/lenis.css'
 
-gsap.registerPlugin(ScrollTrigger, SplitText)
+gsap.registerPlugin(ScrollTrigger)
 
 let lenis: Lenis | undefined
 
 export const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+export const roomForScenes = '(min-width: 901px) and (min-height: 640px)'
 
 export const hasFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches
 
@@ -23,6 +24,14 @@ export function startSmoothScrolling(): void {
   lenis.on('scroll', ScrollTrigger.update)
   gsap.ticker.add((timeInSeconds) => lenis?.raf(timeInSeconds * 1000))
   gsap.ticker.lagSmoothing(0)
+  window.addEventListener('keydown', scrollToPageEdge)
+}
+
+function scrollToPageEdge(event: KeyboardEvent) {
+  if (event.key !== 'Home' && event.key !== 'End') return
+
+  event.preventDefault()
+  lenis?.scrollTo(event.key === 'Home' ? 'top' : 'bottom')
 }
 
 export function smoothScrollTo(scrollPosition: number): void {
@@ -33,4 +42,4 @@ export function smoothScrollTo(scrollPosition: number): void {
   window.scrollTo({ top: scrollPosition, behavior: prefersReducedMotion ? 'auto' : 'smooth' })
 }
 
-export { gsap, ScrollTrigger, SplitText }
+export { gsap, ScrollTrigger }

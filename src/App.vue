@@ -1,11 +1,10 @@
 <template>
   <div class="page">
-    <SectionIndicator />
     <Navigation />
     <main>
       <Hero />
-      <About />
       <Projects />
+      <About />
       <Skills />
       <Contact />
     </main>
@@ -15,7 +14,6 @@
 
 <script lang="ts">
 import { defineComponent } from 'vue'
-import SectionIndicator from '@/components/SectionIndicator.vue'
 import Navigation from '@/components/Navigation.vue'
 import Hero from '@/components/Hero.vue'
 import About from '@/components/About.vue'
@@ -27,7 +25,6 @@ import SiteFooter from '@/components/SiteFooter.vue'
 export default defineComponent({
   name: 'App',
   components: {
-    SectionIndicator,
     Navigation,
     Hero,
     About,

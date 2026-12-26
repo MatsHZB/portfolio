@@ -16,9 +16,9 @@ export const reveal: Directive<HTMLElement, number | undefined> = {
 
     const animation = gsap.fromTo(
       element,
-      { autoAlpha: 0, y: 28 },
+      { opacity: 0, y: 28 },
       {
-        autoAlpha: 1,
+        opacity: 1,
         y: 0,
         duration: 0.75,
         delay: delayInMilliseconds / 1000,

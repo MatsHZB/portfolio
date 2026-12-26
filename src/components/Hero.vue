@@ -1,216 +1,184 @@
 <template>
-  <section id="home" class="hero">
-    <DotGridBackground />
-    <div class="container hero-toolbar">
-      <ThemeToggle />
-    </div>
-    <div class="container hero-content">
-      <div class="hero-grid">
-        <div class="hero-name">
-          <LetterReveal tag="h1" :letter-delay="40" :duration="1">Mats<br />Hazebroek</LetterReveal>
-        </div>
-        <div class="hero-details">
-          <p class="hero-role">
-            <span>Junior softwareontwikkelaar</span>
-            <span class="hero-role-separator" aria-hidden="true">·</span>
-            <span>Terraindex · HBO ICT</span>
-          </p>
-          <p class="hero-introduction">
-            Ik bouw software: op mijn werk webapplicaties met Vue en TypeScript, op school in een
-            team met C# en .NET en in mijn eigen tijd met wat ik wil uitproberen.
-          </p>
-          <div class="hero-buttons">
-            <Magnet>
-              <a href="#projecten" class="button button-primary">Bekijk projecten</a>
-            </Magnet>
-            <Magnet>
-              <a href="#contact" class="button button-secondary">Contact</a>
-            </Magnet>
-          </div>
-          <div class="hero-highlights" aria-label="Kernpunten">
-            <template v-for="(highlight, highlightIndex) in highlights" :key="highlight">
-              <span v-if="highlightIndex > 0" class="hero-highlight-separator" aria-hidden="true"
-                >·</span
-              >
-              <span class="hero-highlight">{{ highlight }}</span>
-            </template>
-          </div>
-          <a href="#about" class="scroll-down-link" aria-label="Scroll naar volgende sectie">
-            Scroll voor meer
-            <ArrowDown class="scroll-down-arrow" :size="16" aria-hidden="true" />
-          </a>
-        </div>
+  <section id="home" ref="scene" class="hero" :class="{ 'is-live': isLive }">
+    <div ref="stage" class="hero-stage">
+      <h1 class="visually-hidden">Mats Hazebroek, junior softwareontwikkelaar</h1>
+      <div ref="scenery" class="hero-scenery">
+        <TrackField
+          ref="tracks"
+          class="hero-tracks is-inverted"
+          :class="{ 'has-arrived': hasArrived }"
+        />
+      </div>
+      <LetterWindow ref="letters" :shape="nameShape" />
+      <div ref="introduction" class="hero-introduction">
+        <p class="hero-role">
+          Ik ben Mats Hazebroek, junior softwareontwikkelaar. Bij Terraindex bouw ik webapplicaties,
+          in mijn eigen tijd de reisapp Wissel OV.
+        </p>
+        <a href="#projecten" class="button">Bekijk projecten</a>
       </div>
     </div>
   </section>
 </template>
 
 <script lang="ts">
-import { ArrowDown } from 'lucide-vue-next'
 import { defineComponent } from 'vue'
-import DotGridBackground from '@/components/DotGridBackground.vue'
-import LetterReveal from '@/components/LetterReveal.vue'
-import Magnet from '@/components/Magnet.vue'
-import ThemeToggle from '@/components/ThemeToggle.vue'
+import LetterWindow, { type LetterArea } from '@/components/LetterWindow.vue'
+import TrackField from '@/components/TrackField.vue'
+import { nameOnOneLine, nameOnTwoLines } from '@/data/letterShapes'
+import { gsap, hasFinePointer, prefersReducedMotion, ScrollTrigger } from '@/utilities/motion'
+
+const pointerReach = 18
+const arrivalPoint = 0.85
 
 export default defineComponent({
   name: 'Hero',
   components: {
-    ArrowDown,
-    DotGridBackground,
-    LetterReveal,
-    Magnet,
-    ThemeToggle,
+    LetterWindow,
+    TrackField,
   },
   data() {
     return {
-      highlights: ['Terraindex', 'Front-end en back-end', 'Scrum', 'Oog voor gebruiksgemak'],
+      nameShape: nameOnOneLine,
+      isLive: !prefersReducedMotion,
+      scrollProgress: 0,
+      growth: 1,
+      hasArrived: false,
+      stageObserver: undefined as ResizeObserver | undefined,
+      animations: undefined as gsap.Context | undefined,
     }
+  },
+  mounted() {
+    this.stageObserver = new ResizeObserver(() => this.chooseShape())
+    this.stageObserver.observe(this.$refs.stage as HTMLElement)
+    this.chooseShape()
+    if (prefersReducedMotion) return
+
+    this.animations = gsap.context(() => {
+      const follow = ({ progress }: { progress: number }) => {
+        this.scrollProgress = progress
+        this.draw()
+      }
+      ScrollTrigger.create({
+        trigger: this.$refs.scene as HTMLElement,
+        start: 'top top',
+        end: 'bottom bottom',
+        onUpdate: follow,
+        onRefresh: follow,
+      })
+      if (window.scrollY === 0) this.enter()
+    })
+    if (hasFinePointer) window.addEventListener('pointermove', this.lookAtPointer)
+  },
+  beforeUnmount() {
+    this.stageObserver?.disconnect()
+    this.animations?.revert()
+    window.removeEventListener('pointermove', this.lookAtPointer)
+  },
+  methods: {
+    enter() {
+      this.growth = 0
+      gsap.to(this, {
+        growth: 1,
+        duration: 1.3,
+        ease: 'expo.out',
+        delay: 0.1,
+        onUpdate: () => this.draw(),
+      })
+    },
+    async chooseShape() {
+      const stage = this.$refs.stage as HTMLElement
+      this.nameShape = stage.offsetWidth < stage.offsetHeight ? nameOnTwoLines : nameOnOneLine
+      await this.$nextTick()
+      this.draw()
+    },
+    letterArea(): LetterArea {
+      const stage = this.$refs.stage as HTMLElement
+      const introduction = this.$refs.introduction as HTMLElement
+      const margin = parseFloat(getComputedStyle(stage).paddingLeft)
+      const width = stage.offsetWidth - margin * 2
+      const availableHeight =
+        stage.offsetHeight - introduction.offsetTop - introduction.offsetHeight - margin * 2
+      const height = Math.min(
+        (width / this.nameShape.width) * this.nameShape.height,
+        availableHeight
+      )
+
+      return { left: margin, top: stage.offsetHeight - margin - height, width, height }
+    },
+    draw() {
+      const stage = this.$refs.stage as HTMLElement | null
+      if (!stage) return
+
+      const area = this.letterArea()
+      const part = (from: number, to: number) =>
+        gsap.utils.clamp(0, 1, (this.scrollProgress - from) / (to - from))
+      const flight = part(0.12, 0.94)
+      this.hasArrived = flight > arrivalPoint
+
+      gsap.set(this.$refs.scenery as HTMLElement, { scale: 1 + flight * 0.35 })
+      gsap.set(this.$refs.introduction as HTMLElement, { autoAlpha: 1 - part(0.08, 0.28) })
+      ;(this.$refs.letters as InstanceType<typeof LetterWindow>).open(flight, area, this.growth)
+    },
+    lookAtPointer(event: PointerEvent) {
+      gsap.to((this.$refs.tracks as InstanceType<typeof TrackField>).$el, {
+        x: (event.clientX / window.innerWidth - 0.5) * pointerReach * 2,
+        y: (event.clientY / window.innerHeight - 0.5) * pointerReach * 2,
+        duration: 0.8,
+        ease: 'power3.out',
+        overwrite: 'auto',
+      })
+    },
   },
 })
 </script>
 
 <style scoped lang="scss">
 .hero {
-  position: relative;
-  overflow: hidden;
-  min-height: calc(60vh - 5rem);
-  display: flex;
-  align-items: center;
-  background: var(--color-background);
-  padding: clamp(2rem, 4vw, 3rem) 0;
-  border-bottom: 1px solid var(--color-border);
-  @media (max-width: 900px) {
-    padding: 2rem 0;
-  }
-  h1 {
-    font-size: clamp(3rem, 7vw, 5.5rem);
-    line-height: 1;
-    letter-spacing: -0.03em;
-    margin: 0;
-    color: var(--color-text);
-    @media (max-width: 768px) {
-      font-size: clamp(2.6rem, 11vw, 3.5rem);
-    }
-  }
-  .hero-toolbar {
-    position: absolute;
-    top: 1rem;
-    left: 0;
-    right: 0;
-    z-index: 2;
-    display: flex;
-    justify-content: flex-end;
-  }
-  .hero-content {
+  margin-top: calc(var(--navigation-height) * -1);
+  .hero-stage {
     position: relative;
-    z-index: 1;
-    width: 100%;
+    min-height: max(100svh, 34rem);
+    padding: calc(var(--navigation-height) + 1.5rem) var(--page-margin) var(--page-margin);
+    overflow: clip;
   }
-  .hero-grid {
-    display: grid;
-    grid-template-columns: 1.1fr 1fr;
-    gap: clamp(2rem, 5vw, 4rem);
-    align-items: center;
-    width: 100%;
-    @media (max-width: 900px) {
-      grid-template-columns: 1fr;
-      gap: 1.5rem;
-    }
+  .hero-scenery {
+    position: absolute;
+    inset: 0;
   }
-  .hero-role {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.5rem 0.75rem;
-    font-size: 0.95rem;
-    color: var(--color-accent);
-    font-weight: 600;
-    margin: 0 0 1.1rem;
-    .hero-role-separator {
-      color: var(--color-text-muted);
-      font-weight: 400;
-    }
+  .hero-tracks {
+    position: absolute;
+    top: -3%;
+    left: -3%;
+    width: 106%;
+    height: 106%;
+  }
+  .hero-tracks.has-arrived {
+    --color-train: var(--color-accent);
   }
   .hero-introduction {
-    margin: 0 0 1.25rem;
-    color: var(--color-text-muted);
-    font-size: clamp(1rem, 1.4vw, 1.08rem);
-    line-height: 1.7;
-  }
-  .hero-buttons {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: 1fr;
-    width: fit-content;
-    gap: 0.75rem;
-    margin-bottom: 1.25rem;
-    @media (max-width: 768px) {
-      grid-auto-flow: row;
-      width: 100%;
-    }
-    .button {
-      width: 100%;
-      @media (max-width: 768px) {
-        max-width: none;
-      }
-    }
-  }
-  .hero-highlights {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 0.4rem 0.65rem;
-    margin: 0 0 1.1rem;
-    padding-top: 1rem;
-    border-top: 1px solid var(--color-border);
-    .hero-highlight {
-      font-size: 0.88rem;
-      font-weight: 500;
-      color: var(--color-text);
-    }
-    .hero-highlight-separator {
-      color: var(--color-text-muted);
-      font-weight: 700;
-      line-height: 1;
-      user-select: none;
-    }
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.5rem;
   }
-  .scroll-down-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    color: var(--color-text-muted);
-    font-size: 0.88rem;
-    text-decoration: none;
-    border-bottom: 1px solid transparent;
-    transition:
-      color 0.2s,
-      border-color 0.2s;
-    @media (max-width: 768px) {
-      display: flex;
-      justify-content: center;
-    }
-  }
-  .scroll-down-link:hover {
-    color: var(--color-accent);
-    border-color: var(--color-accent);
-  }
-  .scroll-down-arrow {
-    display: inline-block;
-    animation: gentle-bounce 1.4s ease-in-out infinite;
-    @media (prefers-reduced-motion: reduce) {
-      animation: none;
-    }
+  .hero-role {
+    max-width: 27em;
+    margin: 0;
+    font-size: clamp(1.125rem, 1.5vw, 1.375rem);
+    font-weight: 500;
+    line-height: 1.35;
+    text-wrap: pretty;
   }
 }
-@keyframes gentle-bounce {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(3px);
+.hero.is-live {
+  height: 280svh;
+  .hero-stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
   }
 }
 </style>

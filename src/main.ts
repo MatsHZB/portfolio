@@ -1,5 +1,5 @@
 import { createApp } from 'vue'
-import '@fontsource-variable/inter'
+import '@fontsource-variable/archivo/wdth.css'
 import './style.scss'
 import App from './App.vue'
 import { parallax, reveal } from '@/directives/scrollAnimations'
