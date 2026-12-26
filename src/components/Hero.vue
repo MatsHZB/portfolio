@@ -1,32 +1,25 @@
 <template>
   <section id="home" ref="scene" class="hero" :class="{ 'is-live': isLive }">
     <div ref="stage" class="hero-stage">
-      <div class="hero-introduction">
+      <h1 class="visually-hidden">Mats Hazebroek, junior softwareontwikkelaar</h1>
+      <div ref="portrait" class="hero-portrait">
+        <img
+          ref="photo"
+          class="hero-photo"
+          src="/images/mats-portrait-large.webp"
+          alt="Portret van Mats Hazebroek"
+          width="1520"
+          height="2282"
+          fetchpriority="high"
+        />
+      </div>
+      <LetterWindow ref="letters" :shape="nameShape" />
+      <div ref="introduction" class="hero-introduction">
         <p class="hero-role">
-          Ik ben Mats, junior softwareontwikkelaar. Bij Terraindex bouw ik webapplicaties, in mijn
-          eigen tijd de reisapp Wissel OV.
+          Ik ben Mats Hazebroek, junior softwareontwikkelaar. Bij Terraindex bouw ik webapplicaties,
+          in mijn eigen tijd de reisapp Wissel OV.
         </p>
         <a href="#projecten" class="button">Bekijk projecten</a>
-      </div>
-      <div class="hero-monument">
-        <RunningHare ref="hare" class="hero-hare" :leaps="3" :leap-height="0.35" />
-        <h1 class="hero-name">
-          <span class="visually-hidden">Mats Hazebroek</span>
-          <span
-            v-for="namePart in nameParts"
-            :key="namePart"
-            class="hero-name-part"
-            aria-hidden="true"
-          >
-            <span
-              v-for="(letter, letterIndex) in namePart"
-              :key="letterIndex"
-              ref="letters"
-              class="hero-letter"
-              >{{ letter }}</span
-            >
-          </span>
-        </h1>
       </div>
     </div>
   </section>
@@ -34,89 +27,130 @@
 
 <script lang="ts">
 import { defineComponent } from 'vue'
-import RunningHare from '@/components/RunningHare.vue'
-import { gsap, prefersReducedMotion, ScrollTrigger } from '@/utilities/motion'
+import LetterWindow, { type LetterArea } from '@/components/LetterWindow.vue'
+import { nameOnOneLine, nameOnTwoLines } from '@/data/letterShapes'
+import { gsap, hasFinePointer, prefersReducedMotion, ScrollTrigger } from '@/utilities/motion'
 
-const entranceStart = -1.3
-const runEndsAt = 0.72
-const deepestPress = 0.2
+const photoRatio = 2282 / 1520
+const faceCenterX = 0.45
+const eyeHeight = 0.275
+const smileHeight = 0.33
+const restingHeight = 0.3
+const pointerReach = 18
 
 export default defineComponent({
   name: 'Hero',
   components: {
-    RunningHare,
+    LetterWindow,
   },
   data() {
     return {
-      nameParts: ['HAZE', 'BROEK'],
+      nameShape: nameOnOneLine,
       isLive: !prefersReducedMotion,
+      scrollProgress: 0,
+      growth: 1,
+      stageObserver: undefined as ResizeObserver | undefined,
       animations: undefined as gsap.Context | undefined,
-      entrance: undefined as gsap.core.Timeline | undefined,
     }
   },
   mounted() {
+    this.stageObserver = new ResizeObserver(() => this.chooseShape())
+    this.stageObserver.observe(this.$refs.stage as HTMLElement)
+    this.chooseShape()
     if (prefersReducedMotion) return
 
     this.animations = gsap.context(() => {
+      const follow = ({ progress }: { progress: number }) => {
+        this.scrollProgress = progress
+        this.draw()
+      }
       ScrollTrigger.create({
         trigger: this.$refs.scene as HTMLElement,
         start: 'top top',
         end: 'bottom bottom',
-        onUpdate: ({ progress }) => {
-          this.entrance?.progress(1).kill()
-          this.entrance = undefined
-          this.run(Math.min(progress / runEndsAt, 1))
-        },
-        onRefresh: ({ progress }) => {
-          if (!this.entrance) this.run(Math.min(progress / runEndsAt, 1))
-        },
+        onUpdate: follow,
+        onRefresh: follow,
       })
-      this.enter()
+      if (window.scrollY === 0) this.enter()
     })
+    if (hasFinePointer) window.addEventListener('pointermove', this.lookAtPointer)
   },
   beforeUnmount() {
+    this.stageObserver?.disconnect()
     this.animations?.revert()
+    window.removeEventListener('pointermove', this.lookAtPointer)
   },
   methods: {
     enter() {
-      if (window.scrollY > 0) return
-
-      const position = { progress: entranceStart }
-      this.run(entranceStart)
-      this.entrance = gsap
-        .timeline({ onComplete: () => (this.entrance = undefined) })
-        .from('.hero-letter', { yPercent: 110, duration: 0.8, ease: 'expo.out', stagger: 0.035 }, 0)
-        .to(
-          position,
-          {
-            progress: 0,
-            duration: 1.5,
-            ease: 'power2.out',
-            onUpdate: () => this.run(position.progress),
-          },
-          0.25
-        )
+      this.growth = 0
+      gsap.to(this, {
+        growth: 1,
+        duration: 1.3,
+        ease: 'expo.out',
+        delay: 0.1,
+        onUpdate: () => this.draw(),
+      })
+      gsap.from(this.$refs.photo as HTMLElement, { scale: 1.2, duration: 1.8, ease: 'expo.out' })
     },
-    run(progress: number) {
-      const hare = this.$refs.hare as InstanceType<typeof RunningHare>
-      const hareElement = hare.$el as HTMLElement
-      const stageWidth = (this.$refs.stage as HTMLElement).offsetWidth
-      const distance = stageWidth - hareElement.offsetLeft
-      const letters = this.$refs.letters as HTMLElement[]
-      const letterHeight = letters[0]?.offsetHeight ?? 0
-      const momentum = Math.min(Math.abs(progress) * 12, 1)
-      const phase = gsap.utils.wrap(0, 1, progress * 3)
-      const contact = (1 - 4 * phase * (1 - phase)) * momentum
-      const hareCenter = hareElement.offsetLeft + hareElement.offsetWidth / 2 + progress * distance
+    async chooseShape() {
+      const stage = this.$refs.stage as HTMLElement
+      this.nameShape = stage.offsetWidth < stage.offsetHeight ? nameOnTwoLines : nameOnOneLine
+      await this.$nextTick()
+      this.draw()
+    },
+    letterArea(): LetterArea {
+      const stage = this.$refs.stage as HTMLElement
+      const introduction = this.$refs.introduction as HTMLElement
+      const margin = parseFloat(getComputedStyle(stage).paddingLeft)
+      const width = stage.offsetWidth - margin * 2
+      const availableHeight =
+        stage.offsetHeight - introduction.offsetTop - introduction.offsetHeight - margin * 2
+      const height = Math.min(
+        (width / this.nameShape.width) * this.nameShape.height,
+        availableHeight
+      )
 
-      hare.run(progress, distance, contact * deepestPress * letterHeight)
-      letters.forEach((letter) => {
-        const letterCenter = letter.offsetLeft + letter.offsetWidth / 2
-        const nearness = Math.exp(
-          -(((letterCenter - hareCenter) / (hareElement.offsetWidth * 0.4)) ** 2)
-        )
-        const isTopRow = letter.offsetTop === letters[0]?.offsetTop
-        gsap.set(letter, { scaleY: isTopRow ? 1 - contact * nearness * deepestPress : 1 })
+      return { left: margin, top: stage.offsetHeight - margin - height, width, height }
+    },
+    draw() {
+      const stage = this.$refs.stage as HTMLElement | null
+      if (!stage) return
+
+      const area = this.letterArea()
+      const part = (from: number, to: number) =>
+        gsap.utils.clamp(0, 1, (this.scrollProgress - from) / (to - from))
+      const photoWidth = Math.max(
+        stage.offsetWidth * 1.16,
+        (stage.offsetHeight / photoRatio) * 1.15
+      )
+      const photoHeight = photoWidth * photoRatio
+      const focusHeight = prefersReducedMotion
+        ? restingHeight
+        : gsap.utils.interpolate(eyeHeight, smileHeight, part(0, 0.35))
+      const letterTop = Math.min(area.top + area.height / 2 - focusHeight * photoHeight, area.top)
+      const coveringTop = gsap.utils.clamp(stage.offsetHeight - photoHeight, 0, letterTop)
+
+      gsap.set(this.$refs.portrait as HTMLElement, {
+        width: photoWidth,
+        x: stage.offsetWidth / 2 - faceCenterX * photoWidth,
+        y: gsap.utils.interpolate(letterTop, coveringTop, part(0.18, 0.4)),
+        autoAlpha: 1 - part(0.48, 0.66),
+      })
+      gsap.set(this.$refs.introduction as HTMLElement, { autoAlpha: 1 - part(0.16, 0.32) })
+      gsap.set(stage, { visibility: this.scrollProgress === 1 ? 'hidden' : 'visible' })
+      ;(this.$refs.letters as InstanceType<typeof LetterWindow>).open(
+        part(0.2, 0.92),
+        area,
+        this.growth
+      )
+    },
+    lookAtPointer(event: PointerEvent) {
+      gsap.to(this.$refs.photo as HTMLElement, {
+        x: (event.clientX / window.innerWidth - 0.5) * pointerReach * 2,
+        y: (event.clientY / window.innerHeight - 0.5) * pointerReach * 2,
+        duration: 0.8,
+        ease: 'power3.out',
+        overwrite: 'auto',
       })
     },
   },
@@ -125,22 +159,34 @@ export default defineComponent({
 
 <style scoped lang="scss">
 .hero {
-  z-index: 0;
+  z-index: 2;
   margin-top: calc(var(--navigation-height) * -1);
-  background: var(--color-background);
   .hero-stage {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 1.5rem;
-    min-height: 100svh;
+    position: relative;
+    min-height: max(100svh, 34rem);
     padding: calc(var(--navigation-height) + 1.5rem) var(--page-margin) var(--page-margin);
     overflow: clip;
-    container-type: inline-size;
+  }
+  .hero-portrait {
+    position: absolute;
+    top: 0;
+    left: 0;
+    background: #d8d5d0;
+  }
+  .hero-portrait::after {
+    position: absolute;
+    inset: 28.5% 0 45% 63%;
+    background: var(--photo-lift, transparent);
+    mix-blend-mode: lighten;
+    content: '';
+  }
+  .hero-photo {
+    display: block;
+    width: 100%;
+    height: auto;
   }
   .hero-introduction {
     position: relative;
-    z-index: 2;
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
@@ -155,54 +201,18 @@ export default defineComponent({
     line-height: 1.35;
     text-wrap: pretty;
   }
-  .hero-monument {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-  }
-  .hero-hare {
-    position: relative;
-    z-index: 1;
-    width: min(58cqw, 115svh);
-    margin-left: 21cqw;
-    margin-bottom: -0.35rem;
-    @media (max-width: 900px) {
-      width: 86cqw;
-      margin-left: 7cqw;
-    }
-  }
-  .hero-name {
-    display: flex;
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: calc(100cqw / 4.06);
-    font-weight: 900;
-    line-height: 0.8;
-    letter-spacing: -0.01em;
-    white-space: nowrap;
-    clip-path: inset(-20% 0 0 0);
-    @media (max-width: 900px) {
-      flex-direction: column;
-      gap: 0.05em;
-      font-size: calc(100cqw / 2.31);
-    }
-  }
-  .hero-letter {
-    display: inline-block;
-    transform-origin: 50% 100%;
-  }
 }
 .hero.is-live {
-  height: 270svh;
+  height: 300svh;
   margin-bottom: -100svh;
-  @media (max-width: 900px) {
-    height: 230svh;
-  }
+  pointer-events: none;
   .hero-stage {
     position: sticky;
     top: 0;
     height: 100svh;
-    min-height: 34rem;
+  }
+  .hero-introduction {
+    pointer-events: auto;
   }
 }
 </style>

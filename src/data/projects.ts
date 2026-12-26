@@ -40,9 +40,9 @@ export const projects: Project[] = [
     id: 'portfolio',
     title: 'Deze website',
     technologies: ['Vue 3', 'TypeScript', 'Sass', 'GSAP', 'Lenis'],
-    description: 'Mijn portfolio, met een haas die met je meeloopt',
+    description: 'Mijn portfolio, gebouwd rond vier letters',
     details:
-      'Mijn achternaam komt van haas en broek, een oud woord voor moerasland. Daarom rent er een haas door deze site. Hij volgt je scroll en draait zich om als je teruggaat.',
+      'Je komt binnen door mijn voornaam. Mijn portret zit in de letters en je vliegt door de A naar mijn werk. Daarna opent elk project vanuit zijn eigen beginletter.',
     picture: {
       url: '/images/portfolio.webp',
       sourceSet: '/images/portfolio-small.webp 1000w, /images/portfolio.webp 2000w',
@@ -52,7 +52,7 @@ export const projects: Project[] = [
       sourceSet: '/images/portfolio-light-small.webp 1000w, /images/portfolio-light.webp 2000w',
     },
     imageDescription:
-      'Openingsscherm van deze website met een rennende haas boven de naam Hazebroek',
+      'Openingsscherm van deze website met een portret in de letters van de naam Mats',
     imageWidth: 2000,
     imageHeight: 1250,
     githubUrl: 'https://github.com/MatsHZB/portfolio',

@@ -6,10 +6,13 @@
     :class="{ 'is-live': isLive }"
     :style="{ '--travel': `${travel}px` }"
   >
+    <div v-if="isFlownInto" class="projects-approach" aria-hidden="true">
+      <div class="inverted-area projects-arrival" />
+    </div>
     <div class="projects-stage">
       <div ref="track" class="projects-track">
         <div class="projects-opening">
-          <h2 class="projects-title">Projecten</h2>
+          <h2 class="projects-title display-title">Projecten</h2>
           <p class="projects-introduction">
             Een reisapp, scripts voor FiveM en de site die je nu bekijkt.
           </p>
@@ -22,9 +25,6 @@
           @focusin="showFocusedPanel"
         />
       </div>
-      <div ref="field" class="projects-field">
-        <RunningHare ref="hare" class="projects-hare" :leaps="leaps" looks-up-at-rest />
-      </div>
     </div>
   </section>
 </template>
@@ -32,7 +32,6 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 import ProjectPanel from '@/components/ProjectPanel.vue'
-import RunningHare from '@/components/RunningHare.vue'
 import { projects } from '@/data/projects'
 import {
   gsap,
@@ -42,20 +41,17 @@ import {
   smoothScrollTo,
 } from '@/utilities/motion'
 
-const leapLength = 420
-
 export default defineComponent({
   name: 'Projects',
   components: {
     ProjectPanel,
-    RunningHare,
   },
   data() {
     return {
       projects,
       isLive: false,
       travel: 0,
-      leaps: 5,
+      isFlownInto: !prefersReducedMotion,
       animations: undefined as gsap.MatchMedia | undefined,
     }
   },
@@ -79,7 +75,7 @@ export default defineComponent({
       ScrollTrigger.addEventListener('refreshInit', this.measureTravel)
       const move = ({ progress }: { progress: number }) => {
         gsap.set(track, { x: -progress * this.travel })
-        this.runHare(progress)
+        this.openPictures(true)
       }
       ScrollTrigger.create({
         trigger: scene,
@@ -93,41 +89,27 @@ export default defineComponent({
         ScrollTrigger.removeEventListener('refreshInit', this.measureTravel)
         gsap.set(track, { clearProps: 'transform' })
         this.isLive = false
-        this.resetHare()
       }
     },
     startStackedScene() {
-      this.leaps = 3
-      const move = ({ progress }: { progress: number }) => this.runHare(progress)
+      const move = () => this.openPictures(false)
       ScrollTrigger.create({
-        trigger: this.$refs.field as HTMLElement,
+        trigger: this.$refs.scene as HTMLElement,
         start: 'top bottom',
-        end: 'bottom 15%',
+        end: 'bottom top',
         onUpdate: move,
         onRefresh: move,
       })
-
-      return () => this.resetHare()
+    },
+    openPictures(isMovingSideways: boolean) {
+      const panels = this.$refs.panels as InstanceType<typeof ProjectPanel>[] | undefined
+      panels?.forEach((panel) => panel.openPicture(isMovingSideways))
     },
     measureTravel() {
       const track = this.$refs.track as HTMLElement
       this.travel = track.scrollWidth - document.documentElement.clientWidth
-      this.leaps = Math.max(Math.round(this.travel / leapLength), 1)
       const scene = this.$refs.scene as HTMLElement
       scene.style.setProperty('--travel', `${this.travel}px`)
-    },
-    runHare(progress: number) {
-      const hare = this.$refs.hare as InstanceType<typeof RunningHare> | null
-      if (!hare) return
-
-      const field = this.$refs.field as HTMLElement
-      const hareElement = hare.$el as HTMLElement
-      const distance = field.clientWidth - hareElement.offsetWidth - hareElement.offsetLeft * 2
-      hare.run(progress, distance)
-    },
-    resetHare() {
-      const hare = this.$refs.hare as InstanceType<typeof RunningHare> | null
-      hare?.reset()
     },
     showFocusedPanel(event: FocusEvent) {
       const target = event.target as HTMLElement
@@ -147,9 +129,25 @@ export default defineComponent({
 
 <style scoped lang="scss">
 .projects {
+  z-index: 0;
   scroll-margin-top: 0;
+  .projects-approach {
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    left: 0;
+    height: 200svh;
+    background: var(--color-background);
+  }
+  .projects-arrival {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 44svh;
+  }
   .projects-stage {
-    padding: calc(var(--navigation-height) + 3rem) 0 0;
+    padding: calc(var(--navigation-height) + 3rem) 0 clamp(5rem, 14vw, 9rem);
     overflow: clip;
   }
   .projects-track {
@@ -159,13 +157,7 @@ export default defineComponent({
     padding: 0 var(--page-margin);
   }
   .projects-title {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: calc((100vw - var(--page-margin) * 2) / 4.09);
-    font-weight: 900;
-    line-height: 0.8;
-    letter-spacing: -0.01em;
-    text-transform: uppercase;
+    font-size: calc((100vw - var(--page-margin) * 2) / 4.2);
   }
   .projects-introduction {
     max-width: 22em;
@@ -174,16 +166,6 @@ export default defineComponent({
     font-weight: 500;
     line-height: 1.35;
     text-wrap: balance;
-  }
-  .projects-field {
-    position: relative;
-    display: flex;
-    align-items: flex-end;
-    height: clamp(9rem, 34vw, 16rem);
-    padding: 0 var(--page-margin) 1.25rem;
-  }
-  .projects-hare {
-    width: clamp(10rem, 44vw, 17rem);
   }
 }
 .projects.is-live {
@@ -194,7 +176,7 @@ export default defineComponent({
     display: flex;
     flex-direction: column;
     height: 100svh;
-    padding-top: var(--navigation-height);
+    padding: var(--navigation-height) 0 0;
   }
   .projects-track {
     flex: 1;
@@ -205,18 +187,10 @@ export default defineComponent({
     min-height: 0;
   }
   .projects-title {
-    font-size: min(17vw, 48svh);
-  }
-  .projects-field {
-    flex: none;
-    height: 20svh;
-    padding-bottom: 1.5rem;
-  }
-  .projects-hare {
-    width: min(19vw, 40svh);
+    font-size: min(16vw, 44svh);
   }
   .project-panel {
-    --picture-height: min(calc(80svh - var(--navigation-height) - 2rem), 35vw);
+    --picture-height: min(calc(100svh - var(--navigation-height) - 4rem), 35vw);
     grid-template-columns: clamp(24rem, 33vw, 42rem) calc(
         var(--picture-height) * var(--picture-ratio)
       );

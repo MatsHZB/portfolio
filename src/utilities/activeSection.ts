@@ -2,8 +2,8 @@ import { reactive, readonly } from 'vue'
 
 export const sections = [
   { id: 'home', label: 'Home' },
-  { id: 'about', label: 'Over mij' },
   { id: 'projecten', label: 'Projecten' },
+  { id: 'about', label: 'Over mij' },
   { id: 'vaardigheden', label: 'Vaardigheden' },
   { id: 'contact', label: 'Contact' },
 ] as const

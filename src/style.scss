@@ -3,40 +3,54 @@
 *::after {
   box-sizing: border-box;
 }
-@mixin moss-theme {
-  --color-background: #10231a;
-  --color-background-muted: #10231a;
-  --color-surface: #1b3427;
-  --color-text: #e6f2dd;
-  --color-text-muted: #b3c9b4;
-  --color-accent: #f5e84d;
-  --color-accent-hover: #fff58a;
-  --color-accent-soft: #1b3427;
-  --color-on-accent: #10231a;
-  --color-border: #1b3427;
-  --color-dot: #1b3427;
+@mixin orange-theme {
+  --color-background: #de320a;
+  --color-background-muted: #de320a;
+  --color-surface: #c42805;
+  --color-text: #ffffff;
+  --color-text-muted: #ffffff;
+  --color-accent: #ffffff;
+  --color-accent-hover: #ffe1d8;
+  --color-accent-soft: #c42805;
+  --color-on-accent: #c42805;
+  --color-border: #c42805;
+  --color-dot: #c42805;
   --color-shadow: transparent;
   color-scheme: dark;
 }
-@mixin meadow-theme {
-  --color-background: #dcecd6;
-  --color-background-muted: #dcecd6;
-  --color-surface: #cbe0c5;
-  --color-text: #10231a;
-  --color-text-muted: #3d5546;
-  --color-accent: #10231a;
-  --color-accent-hover: #2b4c3b;
-  --color-accent-soft: #cbe0c5;
-  --color-on-accent: #f5e84d;
-  --color-border: #cbe0c5;
-  --color-dot: #cbe0c5;
+@mixin paper-theme {
+  --color-background: #f3f2f1;
+  --color-background-muted: #f3f2f1;
+  --color-surface: #e4e2e0;
+  --color-text: #1a0c07;
+  --color-text-muted: #54443e;
+  --color-accent: #c92b06;
+  --color-accent-hover: #a82203;
+  --color-accent-soft: #e4e2e0;
+  --color-on-accent: #ffffff;
+  --color-border: #e4e2e0;
+  --color-dot: #e4e2e0;
   --color-shadow: transparent;
   color-scheme: light;
 }
+@mixin coal-theme {
+  --color-background: #170b07;
+  --color-background-muted: #170b07;
+  --color-surface: #2a1711;
+  --color-text: #ffffff;
+  --color-text-muted: #d5c4be;
+  --color-accent: #ff6a3d;
+  --color-accent-hover: #ff8a66;
+  --color-accent-soft: #2a1711;
+  --color-on-accent: #170b07;
+  --color-border: #2a1711;
+  --color-dot: #2a1711;
+  --color-shadow: transparent;
+  color-scheme: dark;
+}
 :root {
-  @include meadow-theme;
-  --font-display: 'Big Shoulders Variable', Impact, 'Arial Narrow', sans-serif;
-  --font-text: 'Instrument Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  @include orange-theme;
+  --font-text: 'Archivo Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --page-margin: clamp(1rem, 2.3vw, 2rem);
   --navigation-height: 4.5rem;
   font-family: var(--font-text);
@@ -47,15 +61,23 @@
   -webkit-font-smoothing: antialiased;
 }
 :root[data-theme='dark'] {
-  @include moss-theme;
+  @include coal-theme;
+  --photo-lift: #b23a14;
 }
 .is-inverted {
-  @include moss-theme;
+  @include paper-theme;
   color: var(--color-text);
   background-color: var(--color-background);
 }
 :root[data-theme='dark'] .is-inverted {
-  @include meadow-theme;
+  @include orange-theme;
+}
+.display-title {
+  margin: 0;
+  font-stretch: 75%;
+  font-weight: 900;
+  line-height: 0.88;
+  letter-spacing: -0.03em;
 }
 .visually-hidden {
   position: absolute;

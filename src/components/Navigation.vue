@@ -54,7 +54,7 @@ export default defineComponent({
       { rootMargin: '-36px 0px -94% 0px' }
     )
     document
-      .querySelectorAll('main > .is-inverted')
+      .querySelectorAll('main > .is-inverted, .inverted-area')
       .forEach((section) => this.sectionObserver?.observe(section))
   },
   beforeUnmount() {

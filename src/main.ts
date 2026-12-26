@@ -1,6 +1,5 @@
 import { createApp } from 'vue'
-import '@fontsource-variable/big-shoulders/opsz.css'
-import '@fontsource-variable/instrument-sans'
+import '@fontsource-variable/archivo/wdth.css'
 import './style.scss'
 import App from './App.vue'
 import { parallax, reveal } from '@/directives/scrollAnimations'

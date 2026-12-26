@@ -1,7 +1,7 @@
 <template>
   <article class="project-panel" :class="{ 'is-square': isSquare }">
     <div class="project-text">
-      <h3 class="project-title">{{ project.title }}</h3>
+      <h3 class="project-title display-title">{{ project.title }}</h3>
       <p class="project-description">{{ project.description }}</p>
       <p class="project-details">{{ project.details }}</p>
       <p v-if="project.technologies.length > 0" class="project-details">
@@ -26,7 +26,7 @@
         >
       </div>
     </div>
-    <div class="project-picture">
+    <div ref="frame" class="project-picture">
       <img
         :src="picture.url"
         :srcset="picture.sourceSet"
@@ -36,24 +36,39 @@
         :height="project.imageHeight"
         decoding="async"
       />
+      <LetterWindow v-if="opensFromLetter" ref="letter" :shape="initialShape" />
     </div>
   </article>
 </template>
 
 <script lang="ts">
 import { defineComponent, type PropType } from 'vue'
+import LetterWindow from '@/components/LetterWindow.vue'
+import { letterD, letterW, type LetterShape } from '@/data/letterShapes'
 import type { Project, ProjectPicture } from '@/interfaces/project'
+import { gsap, prefersReducedMotion } from '@/utilities/motion'
 import { themeState } from '@/utilities/theme'
 
 export default defineComponent({
   name: 'ProjectPanel',
+  components: {
+    LetterWindow,
+  },
   props: {
     project: {
       type: Object as PropType<Project>,
       required: true,
     },
   },
+  data() {
+    return {
+      opensFromLetter: !prefersReducedMotion,
+    }
+  },
   computed: {
+    initialShape(): LetterShape {
+      return this.project.title.startsWith('W') ? letterW : letterD
+    },
     isSquare(): boolean {
       return this.project.imageWidth === this.project.imageHeight
     },
@@ -65,6 +80,21 @@ export default defineComponent({
     },
     technologySentence(): string {
       return new Intl.ListFormat('nl', { type: 'conjunction' }).format(this.project.technologies)
+    },
+  },
+  methods: {
+    openPicture(isMovingSideways: boolean) {
+      const letter = this.$refs.letter as InstanceType<typeof LetterWindow> | undefined
+      if (!letter) return
+
+      const frame = this.$refs.frame as HTMLElement
+      const { left, top } = frame.getBoundingClientRect()
+      const viewportSize = isMovingSideways ? window.innerWidth : window.innerHeight
+      const position = (isMovingSideways ? left : top) / viewportSize
+      const progress = gsap.utils.clamp(0, 1, (0.92 - position) / 0.42)
+      const height = frame.clientHeight
+      const width = Math.min((height / letter.shape.height) * letter.shape.width, frame.clientWidth)
+      letter.open(progress, { left: 0, top: 0, width, height })
     },
   },
 })
@@ -81,15 +111,9 @@ export default defineComponent({
     grid-template-columns: minmax(0, 1fr);
   }
   .project-title {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: clamp(3.5rem, min(6.3vw, 15svh), 9rem);
-    font-weight: 900;
-    line-height: 0.84;
-    letter-spacing: -0.01em;
-    text-transform: uppercase;
+    font-size: clamp(3.25rem, min(6vw, 14svh), 8rem);
     @media (max-width: 900px) {
-      font-size: clamp(3.5rem, 17.2vw, 9rem);
+      font-size: clamp(3rem, 16.5vw, 9rem);
     }
   }
   .project-description {
@@ -112,9 +136,9 @@ export default defineComponent({
     margin-top: clamp(1rem, 2.6svh, 1.75rem);
   }
   .project-picture {
+    position: relative;
     aspect-ratio: var(--picture-ratio);
     overflow: hidden;
-    background: #000000;
     @media (max-width: 900px) {
       order: -1;
     }
