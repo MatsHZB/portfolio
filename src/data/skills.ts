@@ -5,6 +5,7 @@ export const workplaces: { id: Workplace; label: string }[] = [
   { id: 'terraindex', label: 'Terraindex' },
   { id: 'dots-development', label: 'Dots Development' },
   { id: 'website', label: 'Deze website' },
+  { id: 'earlier', label: 'Eerder geleerd' },
 ]
 
 export const skills: SkillCategory[] = [
@@ -13,7 +14,7 @@ export const skills: SkillCategory[] = [
     title: 'Programmeertalen',
     items: [
       { name: 'C#', usedAt: ['school', 'terraindex'] },
-      { name: 'Java', usedAt: [] },
+      { name: 'Java', usedAt: ['earlier'] },
       { name: 'JavaScript', usedAt: ['dots-development'] },
       { name: 'TypeScript', usedAt: ['terraindex', 'website'] },
       { name: 'HTML', usedAt: ['dots-development', 'website'] },
@@ -26,13 +27,13 @@ export const skills: SkillCategory[] = [
     title: 'Frameworks en tools',
     items: [
       { name: '.NET', usedAt: ['school'] },
-      { name: 'Spring Boot', usedAt: [] },
+      { name: 'Spring Boot', usedAt: ['earlier'] },
       { name: 'Vue 3', usedAt: ['terraindex', 'website'] },
       { name: 'Sass', usedAt: ['website'] },
       { name: 'Git', usedAt: ['school', 'terraindex', 'dots-development', 'website'] },
       { name: 'GitHub', usedAt: ['school', 'dots-development', 'website'] },
-      { name: 'Jest', usedAt: [] },
-      { name: 'Vitest', usedAt: [] },
+      { name: 'Jest', usedAt: ['earlier'] },
+      { name: 'Vitest', usedAt: ['earlier'] },
       { name: 'MySQL', usedAt: ['dots-development'] },
     ],
   },
