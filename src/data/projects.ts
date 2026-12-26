@@ -42,7 +42,7 @@ export const projects: Project[] = [
     technologies: ['Vue 3', 'TypeScript', 'Sass', 'GSAP', 'Lenis'],
     description: 'Mijn portfolio, gebouwd rond vier letters',
     details:
-      'Je komt binnen door mijn voornaam. Mijn portret zit in de letters en je vliegt door de A naar mijn werk. Daarna opent elk project vanuit zijn eigen beginletter.',
+      'Je komt binnen door mijn voornaam. In de letters rijden treinen, een knipoog naar Wissel OV. Je vliegt door de A naar mijn werk, en hoe sneller je scrolt, hoe harder ze rijden.',
     picture: {
       url: '/images/portfolio.webp',
       sourceSet: '/images/portfolio-small.webp 1000w, /images/portfolio.webp 2000w',
@@ -52,7 +52,7 @@ export const projects: Project[] = [
       sourceSet: '/images/portfolio-light-small.webp 1000w, /images/portfolio-light.webp 2000w',
     },
     imageDescription:
-      'Openingsscherm van deze website met een portret in de letters van de naam Mats',
+      'Openingsscherm van deze website met rijdende treinen in de letters van de naam Mats',
     imageWidth: 2000,
     imageHeight: 1250,
     githubUrl: 'https://github.com/MatsHZB/portfolio',

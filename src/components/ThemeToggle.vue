@@ -41,7 +41,6 @@ export default defineComponent({
   justify-content: center;
   width: 2.75rem;
   height: 2.75rem;
-  margin-right: -0.7rem;
   padding: 0;
   border: 0;
   background: none;

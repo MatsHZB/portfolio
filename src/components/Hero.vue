@@ -2,15 +2,11 @@
   <section id="home" ref="scene" class="hero" :class="{ 'is-live': isLive }">
     <div ref="stage" class="hero-stage">
       <h1 class="visually-hidden">Mats Hazebroek, junior softwareontwikkelaar</h1>
-      <div ref="portrait" class="hero-portrait">
-        <img
-          ref="photo"
-          class="hero-photo"
-          src="/images/mats-portrait-large.webp"
-          alt="Portret van Mats Hazebroek"
-          width="1520"
-          height="2282"
-          fetchpriority="high"
+      <div ref="scenery" class="hero-scenery">
+        <TrackField
+          ref="tracks"
+          class="hero-tracks is-inverted"
+          :class="{ 'has-arrived': hasArrived }"
         />
       </div>
       <LetterWindow ref="letters" :shape="nameShape" />
@@ -28,20 +24,18 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 import LetterWindow, { type LetterArea } from '@/components/LetterWindow.vue'
+import TrackField from '@/components/TrackField.vue'
 import { nameOnOneLine, nameOnTwoLines } from '@/data/letterShapes'
 import { gsap, hasFinePointer, prefersReducedMotion, ScrollTrigger } from '@/utilities/motion'
 
-const photoRatio = 2282 / 1520
-const faceCenterX = 0.45
-const eyeHeight = 0.275
-const smileHeight = 0.33
-const restingHeight = 0.3
 const pointerReach = 18
+const arrivalPoint = 0.85
 
 export default defineComponent({
   name: 'Hero',
   components: {
     LetterWindow,
+    TrackField,
   },
   data() {
     return {
@@ -49,6 +43,7 @@ export default defineComponent({
       isLive: !prefersReducedMotion,
       scrollProgress: 0,
       growth: 1,
+      hasArrived: false,
       stageObserver: undefined as ResizeObserver | undefined,
       animations: undefined as gsap.Context | undefined,
     }
@@ -90,7 +85,6 @@ export default defineComponent({
         delay: 0.1,
         onUpdate: () => this.draw(),
       })
-      gsap.from(this.$refs.photo as HTMLElement, { scale: 1.2, duration: 1.8, ease: 'expo.out' })
     },
     async chooseShape() {
       const stage = this.$refs.stage as HTMLElement
@@ -119,33 +113,15 @@ export default defineComponent({
       const area = this.letterArea()
       const part = (from: number, to: number) =>
         gsap.utils.clamp(0, 1, (this.scrollProgress - from) / (to - from))
-      const photoWidth = Math.max(
-        stage.offsetWidth * 1.16,
-        (stage.offsetHeight / photoRatio) * 1.15
-      )
-      const photoHeight = photoWidth * photoRatio
-      const focusHeight = prefersReducedMotion
-        ? restingHeight
-        : gsap.utils.interpolate(eyeHeight, smileHeight, part(0, 0.35))
-      const letterTop = Math.min(area.top + area.height / 2 - focusHeight * photoHeight, area.top)
-      const coveringTop = gsap.utils.clamp(stage.offsetHeight - photoHeight, 0, letterTop)
+      const flight = part(0.12, 0.94)
+      this.hasArrived = flight > arrivalPoint
 
-      gsap.set(this.$refs.portrait as HTMLElement, {
-        width: photoWidth,
-        x: stage.offsetWidth / 2 - faceCenterX * photoWidth,
-        y: gsap.utils.interpolate(letterTop, coveringTop, part(0.18, 0.4)),
-        autoAlpha: 1 - part(0.48, 0.66),
-      })
-      gsap.set(this.$refs.introduction as HTMLElement, { autoAlpha: 1 - part(0.16, 0.32) })
-      gsap.set(stage, { visibility: this.scrollProgress === 1 ? 'hidden' : 'visible' })
-      ;(this.$refs.letters as InstanceType<typeof LetterWindow>).open(
-        part(0.2, 0.92),
-        area,
-        this.growth
-      )
+      gsap.set(this.$refs.scenery as HTMLElement, { scale: 1 + flight * 0.35 })
+      gsap.set(this.$refs.introduction as HTMLElement, { autoAlpha: 1 - part(0.08, 0.28) })
+      ;(this.$refs.letters as InstanceType<typeof LetterWindow>).open(flight, area, this.growth)
     },
     lookAtPointer(event: PointerEvent) {
-      gsap.to(this.$refs.photo as HTMLElement, {
+      gsap.to((this.$refs.tracks as InstanceType<typeof TrackField>).$el, {
         x: (event.clientX / window.innerWidth - 0.5) * pointerReach * 2,
         y: (event.clientY / window.innerHeight - 0.5) * pointerReach * 2,
         duration: 0.8,
@@ -159,7 +135,6 @@ export default defineComponent({
 
 <style scoped lang="scss">
 .hero {
-  z-index: 2;
   margin-top: calc(var(--navigation-height) * -1);
   .hero-stage {
     position: relative;
@@ -167,23 +142,19 @@ export default defineComponent({
     padding: calc(var(--navigation-height) + 1.5rem) var(--page-margin) var(--page-margin);
     overflow: clip;
   }
-  .hero-portrait {
+  .hero-scenery {
     position: absolute;
-    top: 0;
-    left: 0;
-    background: #d8d5d0;
+    inset: 0;
   }
-  .hero-portrait::after {
+  .hero-tracks {
     position: absolute;
-    inset: 28.5% 0 45% 63%;
-    background: var(--photo-lift, transparent);
-    mix-blend-mode: lighten;
-    content: '';
+    top: -3%;
+    left: -3%;
+    width: 106%;
+    height: 106%;
   }
-  .hero-photo {
-    display: block;
-    width: 100%;
-    height: auto;
+  .hero-tracks.has-arrived {
+    --color-train: var(--color-accent);
   }
   .hero-introduction {
     position: relative;
@@ -196,23 +167,18 @@ export default defineComponent({
   .hero-role {
     max-width: 27em;
     margin: 0;
-    font-size: clamp(1.125rem, 1.7vw, 1.625rem);
+    font-size: clamp(1.125rem, 1.5vw, 1.375rem);
     font-weight: 500;
     line-height: 1.35;
     text-wrap: pretty;
   }
 }
 .hero.is-live {
-  height: 300svh;
-  margin-bottom: -100svh;
-  pointer-events: none;
+  height: 280svh;
   .hero-stage {
     position: sticky;
     top: 0;
     height: 100svh;
-  }
-  .hero-introduction {
-    pointer-events: auto;
   }
 }
 </style>

@@ -1,39 +1,34 @@
 <template>
-  <section id="about" class="about section-padding">
-    <div class="container">
-      <h2 v-reveal class="section-title">Over mij</h2>
-      <div class="about-grid">
-        <div v-reveal class="about-image">
-          <div class="portrait-frame">
-            <div v-parallax:y="-14" class="portrait-color-block" aria-hidden="true" />
-            <div class="portrait-crop">
-              <img
-                v-parallax="6"
-                class="portrait-image"
-                src="/images/mats-portrait.webp"
-                srcset="/images/mats-portrait.webp 1x, /images/mats-portrait@2x.webp 2x"
-                alt="Mats Hazebroek"
-                width="380"
-                height="570"
-                loading="lazy"
-                decoding="async"
-              />
-            </div>
-          </div>
-        </div>
-        <div v-reveal="100" class="about-text">
-          <p>
-            Ik leer het snelst waar theorie naast echte code staat. In mijn huidige schoolproject
-            werk ik in een team aan een project in C# met .NET.
-          </p>
-          <p>
-            Bij Terraindex BV werk ik als junior softwareontwikkelaar met Vue 3 en TypeScript, waar
-            ik leer wat het is om in een echte codebase te werken: codereviews, pull requests en
-            code die anderen straks moeten onderhouden. Daarnaast bouw ik aan eigen projecten zoals
-            Dots Development om te experimenteren met technologieën die ik niet tegenkom op school
-            en om waardevolle software te bouwen voor anderen.
-          </p>
-        </div>
+  <section id="about" class="about">
+    <div class="about-portrait">
+      <img
+        v-parallax="4"
+        src="/images/mats-portrait.webp"
+        srcset="/images/mats-portrait.webp 380w, /images/mats-portrait@2x.webp 760w"
+        sizes="(max-width: 900px) 100vw, 45vw"
+        alt="Mats Hazebroek lacht naar de camera"
+        width="760"
+        height="1141"
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+    <div class="about-text">
+      <h2 v-reveal class="section-title display-title">Over mij</h2>
+      <p v-reveal="80" class="lead-text">
+        Ik ben derdejaars HBO ICT en werk als junior softwareontwikkelaar bij Terraindex. Ik leer
+        het snelst waar theorie naast echte code staat.
+      </p>
+      <div v-reveal="160" class="about-details">
+        <p>
+          Bij Terraindex werk ik met Vue 3 en TypeScript aan een echte codebase: codereviews, pull
+          requests en code die anderen straks moeten onderhouden. Op school bouw ik in een team aan
+          een project in C# met .NET.
+        </p>
+        <p>
+          Daarnaast werk ik aan eigen projecten, zoals Dots Development. Zo probeer ik technologieën
+          uit die ik op school niet tegenkom en maak ik software waar anderen iets aan hebben.
+        </p>
       </div>
     </div>
   </section>
@@ -49,59 +44,46 @@ export default defineComponent({
 
 <style scoped lang="scss">
 .about {
-  background: var(--color-background-muted);
-  border-top: 1px solid var(--color-border);
-  .about-grid {
-    display: grid;
-    grid-template-columns: 1fr 1.6fr;
-    gap: 4rem;
-    align-items: center;
-    @media (max-width: 900px) {
-      grid-template-columns: 1fr;
-      gap: 2.5rem;
-    }
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: clamp(2rem, 5vw, 6rem);
+  align-items: center;
+  padding: calc(var(--navigation-height) + 1rem) var(--page-margin) clamp(5rem, 9vw, 9rem);
+  background: var(--color-background);
+  @media (max-width: 900px) {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .about-image {
-    display: flex;
-    justify-content: center;
-  }
-  .portrait-frame {
-    position: relative;
-    width: 100%;
-    max-width: min(100%, 320px);
-    margin: 0 auto;
-    padding-right: 10px;
-    padding-bottom: 10px;
-    @media (max-width: 900px) {
-      max-width: min(100%, 260px);
-    }
-  }
-  .portrait-color-block {
-    position: absolute;
-    inset: 10px 0 0 10px;
-    background: var(--color-accent);
-  }
-  .portrait-crop {
-    position: relative;
-    aspect-ratio: 3 / 4;
+  .about-portrait {
+    height: min(calc(100svh - var(--navigation-height) - 2rem), 64vw);
+    min-height: 30rem;
     overflow: hidden;
+    @media (max-width: 900px) {
+      height: 118vw;
+      max-height: 80svh;
+      min-height: 0;
+    }
+    img {
+      display: block;
+      width: 100%;
+      height: 108%;
+      margin-top: -4%;
+      object-fit: cover;
+      object-position: 45% 22%;
+    }
   }
-  .portrait-image {
-    position: absolute;
-    top: -8%;
-    left: 0;
-    display: block;
-    width: 100%;
-    height: 116%;
-    object-fit: cover;
-    object-position: center 18%;
+  .lead-text {
+    max-width: 30em;
+    margin-top: clamp(1.5rem, 3vw, 2.5rem);
   }
-  .about-text p {
-    margin-bottom: 1.25rem;
-    color: var(--color-text);
-  }
-  .about-text p:last-child {
-    margin-bottom: 0;
+  .about-details {
+    max-width: 38em;
+    margin-top: 1.5rem;
+    font-size: clamp(1rem, 1.15vw, 1.125rem);
+    line-height: 1.55;
+    p {
+      margin: 0 0 1rem;
+      text-wrap: pretty;
+    }
   }
 }
 </style>

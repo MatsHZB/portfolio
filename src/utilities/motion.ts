@@ -24,6 +24,14 @@ export function startSmoothScrolling(): void {
   lenis.on('scroll', ScrollTrigger.update)
   gsap.ticker.add((timeInSeconds) => lenis?.raf(timeInSeconds * 1000))
   gsap.ticker.lagSmoothing(0)
+  window.addEventListener('keydown', scrollToPageEdge)
+}
+
+function scrollToPageEdge(event: KeyboardEvent) {
+  if (event.key !== 'Home' && event.key !== 'End') return
+
+  event.preventDefault()
+  lenis?.scrollTo(event.key === 'Home' ? 'top' : 'bottom')
 }
 
 export function smoothScrollTo(scrollPosition: number): void {

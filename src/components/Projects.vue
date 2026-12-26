@@ -5,10 +5,8 @@
     class="projects is-inverted"
     :class="{ 'is-live': isLive }"
     :style="{ '--travel': `${travel}px` }"
+    @focusout="followFocusOutside"
   >
-    <div v-if="isFlownInto" class="projects-approach" aria-hidden="true">
-      <div class="inverted-area projects-arrival" />
-    </div>
     <div class="projects-stage">
       <div ref="track" class="projects-track">
         <div class="projects-opening">
@@ -20,7 +18,6 @@
         <ProjectPanel
           v-for="project in projects"
           :key="project.id"
-          ref="panels"
           :project="project"
           @focusin="showFocusedPanel"
         />
@@ -51,7 +48,6 @@ export default defineComponent({
       projects,
       isLive: false,
       travel: 0,
-      isFlownInto: !prefersReducedMotion,
       animations: undefined as gsap.MatchMedia | undefined,
     }
   },
@@ -60,7 +56,6 @@ export default defineComponent({
 
     this.animations = gsap.matchMedia()
     this.animations.add(roomForScenes, () => this.startHorizontalScene())
-    this.animations.add(`not all and ${roomForScenes}`, () => this.startStackedScene())
   },
   beforeUnmount() {
     this.animations?.revert()
@@ -75,7 +70,6 @@ export default defineComponent({
       ScrollTrigger.addEventListener('refreshInit', this.measureTravel)
       const move = ({ progress }: { progress: number }) => {
         gsap.set(track, { x: -progress * this.travel })
-        this.openPictures(true)
       }
       ScrollTrigger.create({
         trigger: scene,
@@ -91,25 +85,21 @@ export default defineComponent({
         this.isLive = false
       }
     },
-    startStackedScene() {
-      const move = () => this.openPictures(false)
-      ScrollTrigger.create({
-        trigger: this.$refs.scene as HTMLElement,
-        start: 'top bottom',
-        end: 'bottom top',
-        onUpdate: move,
-        onRefresh: move,
-      })
-    },
-    openPictures(isMovingSideways: boolean) {
-      const panels = this.$refs.panels as InstanceType<typeof ProjectPanel>[] | undefined
-      panels?.forEach((panel) => panel.openPicture(isMovingSideways))
-    },
     measureTravel() {
       const track = this.$refs.track as HTMLElement
       this.travel = track.scrollWidth - document.documentElement.clientWidth
       const scene = this.$refs.scene as HTMLElement
       scene.style.setProperty('--travel', `${this.travel}px`)
+    },
+    followFocusOutside() {
+      requestAnimationFrame(() => {
+        const focused = document.activeElement
+        const isOutside = focused?.closest('main > section:not(#projecten)')
+        if (!focused || !isOutside || !focused.matches(':focus-visible')) return
+
+        const { top, height } = focused.getBoundingClientRect()
+        smoothScrollTo(top + window.scrollY - (window.innerHeight - height) / 2)
+      })
     },
     showFocusedPanel(event: FocusEvent) {
       const target = event.target as HTMLElement
@@ -129,23 +119,7 @@ export default defineComponent({
 
 <style scoped lang="scss">
 .projects {
-  z-index: 0;
   scroll-margin-top: 0;
-  .projects-approach {
-    position: absolute;
-    right: 0;
-    bottom: 100%;
-    left: 0;
-    height: 200svh;
-    background: var(--color-background);
-  }
-  .projects-arrival {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    height: 44svh;
-  }
   .projects-stage {
     padding: calc(var(--navigation-height) + 3rem) 0 clamp(5rem, 14vw, 9rem);
     overflow: clip;

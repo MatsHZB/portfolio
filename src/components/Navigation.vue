@@ -1,15 +1,30 @@
 <template>
-  <header class="navigation" :class="{ 'is-inverted': isOverInvertedSection }">
-    <a href="#home" class="navigation-name" aria-label="Mats Hazebroek, naar boven"
+  <header class="navigation">
+    <a
+      href="#home"
+      class="navigation-name display-title"
+      aria-label="Mats Hazebroek, naar boven"
+      @click="closeMenu"
       >Mats Hazebroek</a
     >
-    <nav aria-label="Hoofdmenu">
-      <ul class="navigation-menu">
+    <nav aria-label="Hoofdmenu" class="navigation-main">
+      <button
+        ref="menuButton"
+        type="button"
+        class="menu-button"
+        aria-controls="navigation-menu"
+        :aria-expanded="isMenuOpen"
+        @click="isMenuOpen = !isMenuOpen"
+      >
+        {{ isMenuOpen ? 'Sluit' : 'Menu' }}
+      </button>
+      <ul id="navigation-menu" class="navigation-menu" :class="{ 'is-open': isMenuOpen }">
         <li v-for="section in menuSections" :key="section.id" :class="`menu-item-${section.id}`">
           <a
             :href="`#${section.id}`"
             class="navigation-link"
             :aria-current="section.id === activeSectionId ? 'location' : undefined"
+            @click="closeMenu"
             >{{ section.label }}</a
           >
         </li>
@@ -32,8 +47,7 @@ export default defineComponent({
   data() {
     return {
       menuSections: sections.filter((section) => section.id !== 'home'),
-      isOverInvertedSection: false,
-      sectionObserver: undefined as IntersectionObserver | undefined,
+      isMenuOpen: false,
     }
   },
   computed: {
@@ -42,23 +56,28 @@ export default defineComponent({
     },
   },
   mounted() {
-    const invertedSectionsBehind = new Set<Element>()
-    this.sectionObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach(({ isIntersecting, target }) => {
-          if (isIntersecting) invertedSectionsBehind.add(target)
-          else invertedSectionsBehind.delete(target)
-        })
-        this.isOverInvertedSection = invertedSectionsBehind.size > 0
-      },
-      { rootMargin: '-36px 0px -94% 0px' }
-    )
-    document
-      .querySelectorAll('main > .is-inverted, .inverted-area')
-      .forEach((section) => this.sectionObserver?.observe(section))
+    document.addEventListener('pointerdown', this.closeMenuFromOutside)
+    document.addEventListener('keydown', this.closeMenuWithEscape)
   },
   beforeUnmount() {
-    this.sectionObserver?.disconnect()
+    document.removeEventListener('pointerdown', this.closeMenuFromOutside)
+    document.removeEventListener('keydown', this.closeMenuWithEscape)
+  },
+  methods: {
+    closeMenu() {
+      this.isMenuOpen = false
+    },
+    closeMenuWithEscape(event: KeyboardEvent) {
+      if (!this.isMenuOpen || event.key !== 'Escape') return
+
+      this.closeMenu()
+      ;(this.$refs.menuButton as HTMLButtonElement).focus()
+    },
+    closeMenuFromOutside(event: PointerEvent) {
+      if (this.$el.contains(event.target)) return
+
+      this.isMenuOpen = false
+    },
   },
 })
 </script>
@@ -69,49 +88,95 @@ export default defineComponent({
   top: 0;
   z-index: 50;
   display: flex;
-  align-items: center;
-  gap: clamp(1rem, 2.2vw, 2rem);
+  align-items: stretch;
   height: var(--navigation-height);
-  padding: 0 var(--page-margin);
+  padding-left: var(--page-margin);
   background: var(--color-background);
   color: var(--color-text);
-  font-size: 1.0625rem;
-  font-weight: 600;
   .navigation-name {
+    display: flex;
+    align-items: center;
     margin-right: auto;
     color: inherit;
+    font-size: 1.625rem;
+    @media (max-width: 359px) {
+      font-size: 1.375rem;
+    }
+    letter-spacing: -0.015em;
     text-decoration: none;
     white-space: nowrap;
   }
+  .navigation-main {
+    display: flex;
+  }
   .navigation-menu {
     display: flex;
-    gap: clamp(1rem, 2.2vw, 2rem);
     margin: 0;
     padding: 0;
     list-style: none;
+    @media (max-width: 760px) {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      left: 0;
+      display: none;
+      background: var(--color-background);
+    }
+  }
+  .navigation-menu.is-open {
+    @media (max-width: 760px) {
+      display: block;
+    }
+  }
+  .navigation-link,
+  .menu-button {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    padding: 0 clamp(1rem, 1.7vw, 1.5rem);
+    color: inherit;
+    font-family: inherit;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition:
+      background-color 0.2s,
+      color 0.2s;
   }
   .navigation-link {
-    display: block;
-    padding: 0.6rem 0;
-    color: inherit;
-    text-decoration: none;
-    text-decoration-thickness: 3px;
-    text-underline-offset: 0.35em;
+    @media (max-width: 760px) {
+      height: 3.75rem;
+      padding: 0 var(--page-margin);
+      font-size: 1.375rem;
+    }
   }
-  .navigation-link:hover,
+  .menu-button {
+    display: none;
+    border: 0;
+    background: var(--color-surface);
+    cursor: pointer;
+    @media (max-width: 760px) {
+      display: flex;
+    }
+  }
+  .navigation-link:hover {
+    background: var(--color-surface);
+  }
   .navigation-link[aria-current] {
-    text-decoration-line: underline;
+    background: var(--color-accent);
+    color: var(--color-on-accent);
   }
-  .menu-item-about,
-  .menu-item-vaardigheden {
-    @media (max-width: 700px) {
-      display: none;
-    }
+  .navigation-link:focus-visible,
+  .menu-button:focus-visible,
+  .theme-toggle:focus-visible {
+    outline-offset: -3px;
   }
-  .menu-item-projecten {
-    @media (max-width: 420px) {
-      display: none;
-    }
+  .navigation-link[aria-current]:focus-visible {
+    outline-color: var(--color-on-accent);
+  }
+  .theme-toggle {
+    width: var(--navigation-height);
+    height: 100%;
   }
 }
 </style>
