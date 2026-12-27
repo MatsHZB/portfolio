@@ -31,11 +31,11 @@ export default defineComponent({
     }
   },
   methods: {
-    open(progress: number, area: LetterArea, growth = 1) {
+    open(progress: number, area: LetterArea, descent = 0) {
       const cover = this.$refs.cover as SVGSVGElement
       const { width, height, focusX, focusY, focusReach } = this.shape
       const scaleX = area.width / width
-      const scaleY = (area.height / height) * Math.max(growth, 0.001)
+      const scaleY = area.height / height
       const fullZoom =
         coverageMargin *
         Math.max(
@@ -45,7 +45,8 @@ export default defineComponent({
       const zoom = fullZoom ** progress
       const approach = (1 - 1 / zoom) / (1 - 1 / fullZoom)
       const startX = area.left + focusX * scaleX
-      const startY = area.top + area.height - (height - focusY) * scaleY
+      const hiddenDistance = cover.clientHeight - area.top
+      const startY = area.top + focusY * scaleY + hiddenDistance * descent
       const currentX = startX + (cover.clientWidth / 2 - startX) * approach
       const currentY = startY + (cover.clientHeight / 2 - startY) * approach
       const horizontal = scaleX * zoom

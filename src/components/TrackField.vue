@@ -83,7 +83,7 @@ export default defineComponent({
         { strokeDashoffset: departure },
         { strokeDashoffset: arrival, duration: route.duration, ease: 'none', repeat: -1 }
       )
-      service.add(ride, (1 - driven) * route.duration)
+      service.add(ride, longestRide - driven * route.duration)
     },
   },
 })

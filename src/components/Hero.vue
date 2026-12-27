@@ -42,7 +42,7 @@ export default defineComponent({
       nameShape: nameOnOneLine,
       isLive: !prefersReducedMotion,
       scrollProgress: 0,
-      growth: 1,
+      descent: 0,
       hasArrived: false,
       stageObserver: undefined as ResizeObserver | undefined,
       animations: undefined as gsap.Context | undefined,
@@ -77,12 +77,11 @@ export default defineComponent({
   },
   methods: {
     enter() {
-      this.growth = 0
+      this.descent = 1
       gsap.to(this, {
-        growth: 1,
-        duration: 1.3,
+        descent: 0,
+        duration: 1,
         ease: 'expo.out',
-        delay: 0.1,
         onUpdate: () => this.draw(),
       })
     },
@@ -118,7 +117,7 @@ export default defineComponent({
 
       gsap.set(this.$refs.scenery as HTMLElement, { scale: 1 + flight * 0.35 })
       gsap.set(this.$refs.introduction as HTMLElement, { autoAlpha: 1 - part(0.08, 0.28) })
-      ;(this.$refs.letters as InstanceType<typeof LetterWindow>).open(flight, area, this.growth)
+      ;(this.$refs.letters as InstanceType<typeof LetterWindow>).open(flight, area, this.descent)
     },
     lookAtPointer(event: PointerEvent) {
       gsap.to((this.$refs.tracks as InstanceType<typeof TrackField>).$el, {
